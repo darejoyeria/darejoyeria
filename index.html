@@ -1,0 +1,1338 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Daré Joyería</title>
+<meta name="description" content="Joyería en plata .925 y oro. Anillos, cadenas, pulsos, esclavas, aretes y más. Pide por WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Daré Joyería">
+<meta property="og:title" content="Daré Joyería">
+<meta property="og:description" content="Joyería en plata .925 y oro. Descubre nuestras colecciones y pide por WhatsApp.">
+<meta property="og:url" content="https://darejoyeria.com/">
+<meta property="og:image" content="https://darejoyeria.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://darejoyeria.com/og.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: centered DR lockup with menu, search and WhatsApp icons. Page 1 is a photo hero (wordmark + DESCUBRE). Page 2 is "Nuestras colecciones" with two big photo cards, plata and oro. Then section -> piece type -> product grid, routed by hash. Matte black satin, champagne gold, high-contrast serif in spaced capitals. */
+:root {
+  --bg: #050505;
+  --surface: #0e0d0c;
+  --surface-2: #181613;
+  --fg: #efe6d3;
+  --champ: #d9c3a0;
+  --champ-hi: #f0dfbd;
+  --gold: #c9a45c;
+  --muted: #9b917c;
+  --line: #2a251d;
+  --frame: #5d4e35;
+  --ink: #15110a;
+  --font-display: 'Cormorant Garamond', 'Didot', 'Bodoni 72', Georgia, serif;
+  --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --g-champ: linear-gradient(120deg, #f2e3c4 0%, #cdb07a 52%, #ead6a8 100%);
+  --g-plata: linear-gradient(90deg, #ffffff, #c4c4bf 50%, #f1f1ee);
+  --g-oro: linear-gradient(90deg, #f0c968, #d99a30 50%, #f2d98f);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font: 15px/1.55 var(--font-body);
+  padding-block: 0 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+/* fondo: la foto de inicio se desvanece hacia el negro mate por todos lados, se mueve con la página */
+body { position: relative; }
+body::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 80vw; z-index: -1; pointer-events: none; opacity: 0.4; background: url("hero2.jpg") center / cover no-repeat; --vf: linear-gradient(to bottom, transparent 0%, #000 28%, #000 55%, transparent 100%); -webkit-mask-image: var(--vf), linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%); mask-image: var(--vf), linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+body:has(.hero)::before { top: 330px; height: 68vw; opacity: 1; }
+@media (min-aspect-ratio: 1/1) { body::before { height: 620px; } body:has(.hero)::before { top: 0; height: 900px; opacity: 1; --vf: linear-gradient(to bottom, transparent 0%, #000 20%, #000 60%, transparent 100%); } }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--champ-hi); outline-offset: 3px; }
+.wrap { max-width: 1080px; margin-inline: auto; }
+.grad { background: var(--g); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.caps { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.22em; }
+
+/* header */
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-block: 16px 10px; }
+.top-r { justify-self: end; display: flex; }
+.icon-btn.menu-btn { display: none; }
+.lockup { grid-column: 2; }
+.top-r { grid-column: 3; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--champ); cursor: pointer; border-radius: 50%; text-decoration: none; }
+.icon-btn:hover { color: var(--champ-hi); }
+.icon-btn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.lockup { justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; }
+.dr { font: 600 clamp(44px, 11vw, 58px)/0.82 var(--font-display); letter-spacing: -0.05em; background: var(--g-champ); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.word { font: 500 clamp(11px, 3vw, 14px)/1 var(--font-display); letter-spacing: 0.34em; text-transform: uppercase; color: var(--champ); padding-left: 0.34em; }
+.mainnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 0 16px; border-bottom: 1px solid var(--line); }
+.mainnav a { flex: 1 1 calc((100% - 16px) / 3 - 1px); display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 8px; border: 1px solid var(--frame); border-radius: 999px; background: rgba(201, 164, 92, 0.10); color: var(--champ-hi); text-decoration: none; font: 700 13px/1 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; transition: background .15s, border-color .15s; }
+.mainnav a:hover { border-color: var(--champ); background: rgba(201, 164, 92, 0.22); }
+.mainnav a[aria-current="page"] { background: var(--g-champ); border-color: var(--champ-hi); color: var(--ink); }
+@media (max-width: 699px) { .mainnav a:nth-child(-n+2) { flex-basis: calc(50% - 5px); } }
+.mainnav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mainnav.mini { flex-wrap: nowrap; justify-content: space-between; gap: 4px; padding: 8px 2px 14px; }
+.mainnav.mini a { flex: 0 0 auto; min-height: 30px; min-width: 0; padding: 0 2px; border: 0; border-radius: 0; background: none; gap: 0; font: 400 clamp(9.5px, 2.7vw, 13px)/1 var(--font-body); letter-spacing: 0.08em; color: var(--champ-hi); opacity: .85; }
+.mainnav.mini a:hover { background: none; opacity: 1; }
+.mainnav.mini a[aria-current="page"] { background: none; color: var(--champ-hi); opacity: 1; box-shadow: 0 1px 0 var(--champ); }
+.mainnav.mini svg { display: none; }
+@media (min-width: 700px) { .mainnav.mini { justify-content: center; gap: 44px; } .mainnav.mini a { font-size: 14px; min-width: 0; } }
+@media (min-width: 700px) {
+  .mainnav a { flex: 0 1 auto; min-width: 150px; font-size: 14px; }
+}
+
+/* page 1: hero */
+.hero { position: relative; min-height: clamp(560px, 80svh, 780px); isolation: isolate; }
+.hero-in { display: inline-flex; flex-direction: column; align-items: flex-start; margin: 48px 22px 0; max-width: calc(100% - 44px); }
+.wordmark { margin: 0; font: 500 clamp(60px, 17vw, 132px)/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; background: var(--g-champ); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.joy { width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.joy i { flex: 1; height: 1px; background: var(--champ); opacity: 0.8; }
+.joy span { font: 500 clamp(16px, 4.4vw, 24px)/1 var(--font-display); letter-spacing: 0.5em; text-transform: uppercase; color: var(--champ); padding-left: 0.5em; }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 64px; margin-top: 38px; padding: 0 30px; white-space: nowrap; border: 0; border-radius: 999px; background: var(--g-champ); color: var(--ink); text-decoration: none; font: 700 17px/1 var(--font-body, var(--font-display)); letter-spacing: 0.16em; text-transform: uppercase; box-shadow: 0 0 0 2px rgba(242, 227, 196, 0.35), 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 34px rgba(205, 176, 122, 0.45); transition: transform .2s, box-shadow .2s; animation: cta-glow 2.6s ease-in-out infinite; }
+@keyframes cta-glow { 0%, 100% { box-shadow: 0 0 0 2px rgba(242, 227, 196, 0.35), 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 28px rgba(205, 176, 122, 0.35); } 50% { box-shadow: 0 0 0 5px rgba(242, 227, 196, 0.22), 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 46px rgba(205, 176, 122, 0.65); } }
+@media (prefers-reduced-motion: reduce) { .cta { animation: none; } }
+.cta svg { width: 28px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+.cta:hover { transform: translateY(-2px) scale(1.03); }
+@media (min-width: 900px) {
+  .hero-in { margin: 110px 56px 0; }
+}
+
+/* page 2: colecciones */
+.sec-big { margin: 38px 0 6px; text-align: center; font: 500 clamp(34px, 9vw, 64px)/1.05 var(--font-display); letter-spacing: 0.2em; text-transform: uppercase; color: var(--champ-hi); padding-left: 0.2em; }
+.sec-big small { display: block; margin-bottom: 8px; font-size: clamp(14px, 3.6vw, 20px); letter-spacing: 0.5em; color: var(--champ); opacity: 0.85; }
+.sec-rule { width: 150px; height: 1px; margin: 18px auto 30px; background: linear-gradient(90deg, transparent, var(--champ) 50%, transparent); }
+.colls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 900px) { .colls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+.coll { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 132px; padding: 22px 26px; border: 1px solid var(--frame); border-radius: 18px; overflow: hidden; isolation: isolate; text-decoration: none; background: linear-gradient(155deg, #1b1916, #080707 60%); transition: border-color .2s, transform .2s; }
+@media (min-width: 900px) { .coll { min-height: 160px; padding: 26px 34px; } }
+.coll::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 66%; z-index: -1; background: var(--photo) center / cover no-repeat; -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 42%); mask-image: linear-gradient(to right, transparent 0%, #000 42%); transition: transform .5s; }
+.coll:hover { border-color: var(--champ); transform: translateY(-3px); }
+.coll:hover::before { transform: scale(1.04); }
+.c-plata { --photo: url("plata.jpg"); }
+.c-oro { --photo: url("oro.jpg"); }
+.coll-name { font: 500 clamp(26px, 7vw, 36px)/1 var(--font-display); letter-spacing: 0.22em; text-transform: uppercase; color: var(--champ-hi); }
+.coll svg { width: 48px; height: 12px; fill: none; stroke: var(--champ); stroke-width: 1.4; }
+
+
+/* plata: portada de tipos en arcos */
+.coleccion-head { text-align: center; padding-block: 14px 22px; }
+.coleccion-head .eyebrow { margin: 0 0 6px; font: 500 clamp(13px, 3.4vw, 18px)/1 var(--font-display); letter-spacing: 0.5em; text-transform: uppercase; color: var(--champ); padding-left: 0.5em; }
+.head-row { display: flex; align-items: center; gap: clamp(10px, 3vw, 24px); }
+.head-row .rule { flex: 1; height: 1px; min-width: 12px; background: linear-gradient(to right, transparent, var(--frame)); }
+.head-row .rule:last-child { background: linear-gradient(to left, transparent, var(--frame)); }
+.head-row .page-title { margin: 0; font-size: clamp(30px, 9vw, 64px); letter-spacing: 0.12em; white-space: nowrap; overflow-wrap: normal; }
+.coleccion-head .star { margin: 8px 0 4px; color: var(--champ); font-size: 14px; }
+.coleccion-head .sub { margin: 0; font: italic 400 clamp(16px, 4vw, 20px)/1.4 var(--font-display); color: var(--champ-hi); opacity: 0.9; }
+.allwrap { text-align: center; margin-bottom: 18px; }
+.allbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px; border: 1px solid var(--frame); border-radius: 999px; color: var(--champ-hi); text-decoration: none; font: 600 12px/1 var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; transition: border-color .15s, background .15s; }
+.allbtn:hover { border-color: var(--champ); background: rgba(217, 195, 160, 0.08); }
+.arcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 720px) { .arcs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } }
+.arc { position: relative; display: block; aspect-ratio: 3 / 4.1; max-width: 100%; border: 1px solid var(--frame); border-radius: 999px 999px 14px 14px; overflow: hidden; background: #0b0907; text-decoration: none; transition: border-color .2s, transform .25s; }
+.arc:hover { border-color: var(--champ); transform: translateY(-3px); }
+.arc img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5, 5, 5, 0.9), transparent 48%); pointer-events: none; }
+.arc .n { position: absolute; left: 2px; right: 2px; bottom: 12px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; font: 500 clamp(11px, 2.7vw, 16px)/1.1 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--champ-hi); }
+.arc .n small { font: 400 10px/1 var(--font-body); letter-spacing: 0.04em; text-transform: none; color: var(--muted); }
+.arc.vacio img { opacity: 0.55; }
+
+.oro-panel { margin-top: 6px; color: #2a1b12; }
+.oro-panel .coleccion-head .eyebrow { color: #6f4e33; }
+.oro-panel .head-row .rule { background: linear-gradient(to right, transparent, #5a3a22); }
+.oro-panel .head-row .rule:last-child { background: linear-gradient(to left, transparent, #5a3a22); }
+.oro-panel .page-title { background: none; color: #2a1b12; -webkit-text-fill-color: #2a1b12; }
+.oro-panel .coleccion-head .star { color: #4a2c17; }
+.oro-panel .coleccion-head .sub { color: #4a2c17; opacity: 1; }
+.oro-panel .chips { justify-content: center; }
+.oro-panel .chip { border-color: #b69877; color: #4a2c17; background: rgba(255,255,255,.35); }
+.oro-panel .chip:hover { border-color: #4a2c17; }
+.oro-panel .chip[aria-pressed="true"] { background: #4a2c17; border-color: #4a2c17; color: #f6ead8; }
+.oro-panel .allwrap { text-align: center; margin-bottom: 18px; }
+.oro-panel .allbtn { border-color: #8a6847; color: #4a2c17; background: rgba(255,255,255,.35); }
+.oro-panel .allbtn:hover { background: rgba(255,255,255,.6); border-color: #4a2c17; }
+.oro-panel .arc { border-color: rgba(255,255,255,.75); background: #e9d8c3; box-shadow: 0 6px 18px rgba(110,78,46,.18); }
+.oro-panel .arc:hover { border-color: #fff; }
+.oro-panel .arc::after { background: linear-gradient(to top, rgba(240,226,206,.96), transparent 36%); }
+.oro-panel .arc .n { color: #4a2c17; }
+.oro-panel .arc .n small { color: #7a5a3d; }
+
+/* tema Oro: toda la pantalla en tela satinada beige */
+html.tema-oro { --bg: #ebdfce; --fg: #2a1b12; --champ: #5a4636; --champ-hi: #2a1b12; --muted: #6f5844; --surface: #f8f1e6; --surface-2: #efe4d2; --gold: #8a6a3a; --line: rgba(90, 62, 36, 0.25); --frame: #b39a78; --ink: #2a1b12; --g-champ: linear-gradient(120deg, #f6ecd6, #e2cfa4 60%, #f0e1bd); color-scheme: light; }
+html.tema-oro .dr { background: none; color: #1d130c; -webkit-text-fill-color: #1d130c; }
+html.tema-oro body { background-color: #ebdfce; }
+html.tema-oro body::before { background-image: url("hero_beige.jpg"); opacity: 1; }
+html.tema-oro .crumbs a:not(.back) { background: rgba(255, 255, 255, 0.35); }
+html.tema-oro .foot-logo .ring { background: conic-gradient(from 200deg, #b89a6a, #5a4636, #b89a6a, #8a6f4c, #5a4636, #b89a6a); }
+html.tema-oro .foot strong { color: #4a2c17; }
+html.tema-oro .foot a { color: #4a2c17; }
+
+html.tema-oro .tag-nuevo { background: #2a1b12; color: #f6ead8; border-color: #2a1b12; }
+html.tema-oro .tag { background: #f8f1e6; }
+html.tema-oro .wa.solid { background: #2a1b12; border-color: #2a1b12; color: #f6ead8; }
+html.tema-oro .wa:hover { background: #2a1b12; color: #f6ead8; border-color: #2a1b12; }
+html.tema-oro .card, html.tema-oro .dphoto { box-shadow: 0 6px 18px rgba(110, 78, 46, 0.14); }
+html.tema-oro .search { background: rgba(255, 255, 255, 0.55); }
+html.tema-oro .chip { border-color: #b69877; background: rgba(255, 255, 255, 0.4); color: #2a1b12; }
+html.tema-oro .chip:hover { border-color: #2a1b12; }
+html.tema-oro .chip[aria-pressed="true"] { background: #2a1b12; border-color: #2a1b12; color: #f6ead8; }
+html.tema-oro .page-title.grad { background: none; color: #2a1b12; -webkit-text-fill-color: #2a1b12; }
+html.tema-oro .name, html.tema-oro .dname, html.tema-oro .price, html.tema-oro .dprice { color: #2a1b12; }
+/* selector de sección de oro: grande y claro */
+.chips.orig { gap: 10px; margin-bottom: 22px; }
+.chips.orig::before { content: "Elige tu sección de oro"; flex: 0 0 100%; font: 600 12px/1 var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.chips.orig .chip { min-height: 52px; padding: 0 24px; font-size: 16px; font-weight: 600; }
+.oro-panel .chips.orig { justify-content: center; }
+.oro-panel .chips.orig::before { text-align: center; }
+.nota-oro { text-align: center; font-size: 11px; letter-spacing: .03em; color: #6f4e33; opacity: .85; margin: 18px auto 0; padding: 0 16px; max-width: 520px; }
+
+.cart-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px 0 16px; border-radius: 999px; border: 1px solid var(--champ-hi); background: var(--g-champ); color: var(--ink); text-decoration: none; font: 600 12px/1 var(--font-display); letter-spacing: .18em; text-transform: uppercase; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.cart-fab[hidden] { display: none !important; }
+.cart-fab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cart-fab .cnt { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #17120d; color: #f2e3c4; font: 700 12px/1 var(--font-display); letter-spacing: 0; }
+html.tema-oro .cart-fab { background: #2a1b12; border-color: #2a1b12; color: #f6ead8; }
+html.tema-oro .cart-fab .cnt { background: #f6ead8; color: #2a1b12; }
+.cart-title { margin: 8px 0 4px; }
+.cart-list { display: grid; gap: 12px; margin: 18px 0; }
+.cart-item { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.cart-item .ph { width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); font: 600 14px var(--font-display); }
+.cart-item .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cart-item .ci { min-width: 0; }
+.cart-item .cc { font: 600 11px/1.2 var(--font-display); letter-spacing: .18em; color: var(--muted); }
+.cart-item .cn { margin: 3px 0 2px; font-size: 15px; line-height: 1.3; color: var(--fg); }
+.cart-item .cm { font-size: 13px; color: var(--muted); }
+.cart-item .cr { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.qty button { width: 36px; height: 34px; border: 0; background: transparent; color: var(--fg); font-size: 18px; cursor: pointer; }
+.qty span { min-width: 28px; text-align: center; font-weight: 600; color: var(--fg); }
+.cart-item .cp { font-weight: 600; color: var(--champ-hi); }
+.rm { border: 0; background: transparent; color: var(--muted); text-decoration: underline; font-size: 12px; cursor: pointer; padding: 10px 0; display: block; margin-top: 8px; }
+.cart-item .rm { border: 0; background: transparent; color: var(--muted); text-decoration: underline; font-size: 12px; cursor: pointer; padding: 6px 0; }
+.cart-item.ago { opacity: .55; }
+.cart-total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 4px; border-top: 1px solid var(--line); font-size: 15px; color: var(--fg); }
+.cart-total b { font: 600 22px var(--font-display); color: var(--champ-hi); }
+.cart-note { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+.cart-empty { text-align: center; padding: 40px 10px; color: var(--muted); }
+.wa.add { background: transparent; }
+.toast-cart { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 50; padding: 10px 18px; border-radius: 999px; background: #17120d; color: #f2e3c4; border: 1px solid #d9c3a0; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.mainnav[hidden] { display: none !important; }
+/* primera pantalla de oro: 4 secciones */
+.orig-cards { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 14px 0 22px; }
+.orig-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 124px; padding: 22px 18px; border-radius: 22px; text-align: center; text-decoration: none; color: #2a1b12; background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.38)); border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 10px 26px rgba(110, 78, 46, 0.18); transition: transform .25s ease, box-shadow .25s ease; }
+.orig-card:hover, .orig-card:focus-visible { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(110, 78, 46, 0.26); }
+.orig-card .on { font: 500 clamp(26px, 7vw, 34px)/1.1 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; }
+.orig-card .os { font: italic 400 17px/1.2 var(--font-display); color: #6f5844; }
+.orig-card .oc { margin-top: 4px; font: 600 12px/1 var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; color: #8a6a3a; }
+@media (min-width: 700px) { .orig-cards { grid-template-columns: 1fr 1fr; } }
+/* visor de foto (zoom) */
+.dphoto.zoomable { cursor: zoom-in; }
+.zoom-btn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px 0 10px; border-radius: 999px; background: rgba(8, 7, 6, 0.78); color: #f0dfbd; border: 1px solid rgba(240, 223, 189, 0.45); font: 600 12px/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; pointer-events: none; }
+.zoom-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.zoom { position: fixed; inset: 0; z-index: 1000; background: rgba(8, 7, 6, 0.97); display: flex; flex-direction: column; animation: vin .25s ease both; }
+.zoom-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; cursor: zoom-in; -webkit-user-select: none; user-select: none; }
+.zoom.zoomed .zoom-stage { cursor: grab; }
+.zoom-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; will-change: transform; -webkit-user-drag: none; background: #fff; }
+.zoom-x { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); z-index: 2; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(240, 223, 189, 0.5); background: rgba(8, 7, 6, 0.75); color: #f0dfbd; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.zoom-x svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.zoom-bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(22px, env(safe-area-inset-bottom, 0px)); z-index: 2; display: flex; gap: 8px; }
+.zoom-bar button { min-width: 48px; height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(240, 223, 189, 0.5); background: rgba(8, 7, 6, 0.78); color: #f0dfbd; font: 600 22px/1 var(--font-body); cursor: pointer; }
+.zoom-bar button.txt { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+.zoom-hint { position: absolute; left: 0; right: 0; bottom: calc(max(22px, env(safe-area-inset-bottom, 0px)) + 62px); text-align: center; z-index: 1; color: rgba(240, 223, 189, 0.75); font: 400 12px/1 var(--font-body); letter-spacing: 0.04em; pointer-events: none; }
+.zoom.zoomed .zoom-hint { opacity: 0; transition: opacity .2s; }
+
+/* transiciones entre páginas */
+body { transition: background-color .5s ease; }
+body::before { transition: opacity .5s ease; }
+@keyframes vin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+#view.vin { animation: vin .45s cubic-bezier(.22, .61, .36, 1) both; }
+#view { view-transition-name: vista; }
+#view.saliendo { opacity: 0; transform: translateY(-6px); transition: opacity .17s ease, transform .17s ease; }
+::view-transition-group(root) { animation-duration: .55s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+::view-transition-old(vista) { animation: vt-sale .24s ease both; }
+::view-transition-new(vista) { animation: vt-entra .55s cubic-bezier(.22, .61, .36, 1) .1s both; }
+@keyframes vt-sale { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-entra { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #view.vin { animation: none; } body, body::before { transition: none; } }
+
+/* inner views */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 18px 8px; font-size: 14px; color: var(--muted); }
+.crumbs a { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1px solid var(--frame); border-radius: 999px; background: rgba(201, 164, 92, 0.08); color: var(--champ-hi); text-decoration: none; font-weight: 600; }
+.crumbs a:hover { border-color: var(--champ); background: rgba(201, 164, 92, 0.2); }
+.crumbs a.back { background: var(--g-champ); border-color: var(--champ-hi); color: var(--ink); font-weight: 700; letter-spacing: 0.04em; margin-right: 4px; }
+.crumbs span[aria-current] { display: inline-flex; align-items: center; min-height: 42px; padding: 0 6px; color: var(--fg); font-weight: 700; }
+.page-title { margin: 6px 0 20px; font: 500 clamp(32px, 8vw, 56px)/1.05 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; overflow-wrap: anywhere; }
+.tlabel { margin-top: 18px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.chips.tallas { margin: 8px 0 0; }
+.tl-top { margin-top: 4px; }
+.chips.tallas-top { margin: 8px 0 16px; }
+.chips.tallas .chip { min-width: 52px; padding: 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.chip { min-height: 38px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 500 13px/1 var(--font-body); cursor: pointer; transition: border-color .15s; }
+.chip:hover { border-color: var(--champ); }
+.chip[aria-pressed="true"] { background: var(--g-champ); border-color: var(--champ-hi); color: var(--ink); font-weight: 700; }
+.ttiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 720px) { .ttiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+.ttile { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-height: 110px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(160deg, var(--surface-2), var(--surface)); text-decoration: none; transition: border-color .15s, transform .2s; }
+.ttile:hover { border-color: var(--champ); transform: translateY(-2px); }
+.ttile .n { font: 500 20px/1.15 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--champ-hi); overflow-wrap: anywhere; }
+.ttile .c { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ttile.all { border-color: var(--frame); }
+.search { width: 100%; max-width: 360px; min-height: 42px; margin-bottom: 4px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); font: 400 14px/1 var(--font-body); }
+.search::placeholder { color: var(--muted); }
+.count { margin: 14px 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.banner { margin: 6px 0 0; padding: 10px 14px; border: 1px dashed var(--gold); color: var(--champ); font-size: 13px; }
+
+/* products */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+@media (min-width: 720px) { .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; } }
+.card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.photo { position: relative; aspect-ratio: 1 / 1; max-width: 100%; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 38%, var(--surface-2), var(--bg) 78%); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mono { display: grid; place-items: center; width: 44%; aspect-ratio: 1; border: 1px solid var(--m); border-radius: 50%; font: 600 clamp(20px, 4.4vw, 30px)/1 var(--font-display); letter-spacing: 0.04em; color: var(--m); box-shadow: 0 0 30px color-mix(in srgb, var(--m) 28%, transparent); }
+.m-plata { --m: #ecece8; }
+.m-oro { --m: #e0b04f; }
+.tag { position: absolute; top: 10px; left: 10px; padding: 4px 8px; background: var(--bg); border: 1px solid var(--gold); border-radius: 999px; color: var(--champ); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+.tag-nuevo { background: var(--champ); color: #17130c; border-color: var(--champ); font-weight: 700; }
+.agotado { opacity: 0.45; pointer-events: none; cursor: default; }
+.info { display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 14px; flex: 1; }
+.code { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.name { font: 600 19px/1.2 var(--font-display); letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.meta { color: var(--muted); font-size: 13px; }
+.price { margin-top: 4px; font: 600 22px/1 var(--font-display); letter-spacing: 0.04em; color: var(--champ-hi); font-variant-numeric: lining-nums tabular-nums; }
+.desc { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--fg); opacity: 0.85; }
+.specs { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.wa { display: inline-flex; align-items: center; justify-content: center; margin-top: 12px; min-height: 42px; padding: 0 12px; border: 1px solid var(--champ); border-radius: 999px; color: var(--champ); text-decoration: none; font: 600 12px/1 var(--font-display); letter-spacing: 0.2em; text-transform: uppercase; transition: background .2s, color .2s; text-align: center; }
+.wa:hover { background: var(--g-champ); color: var(--ink); }
+.empty { grid-column: 1 / -1; padding: 36px 0; color: var(--muted); }
+
+.name-link { color: inherit; text-decoration: none; }
+.name-link:hover { color: var(--champ); }
+a.photo { text-decoration: none; cursor: pointer; }
+.card:hover { border-color: var(--frame); }
+
+/* detail */
+.detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: 8px 12px; }
+@media (min-width: 820px) { .detail { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 44px; align-items: start; } }
+.dphoto { position: relative; aspect-ratio: 1 / 1; max-width: 100%; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: radial-gradient(circle at 50% 38%, var(--surface-2), var(--bg) 78%); }
+.dphoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* galería de fotos de la pieza */
+.dgal { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.dthumbs { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: thin; }
+.dthumb { flex: none; width: 68px; height: 68px; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-2); cursor: pointer; opacity: .6; transition: opacity .2s, box-shadow .2s; }
+.dthumb:hover { opacity: .9; }
+.dthumb.on { opacity: 1; border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.dthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dnav { position: absolute; top: 50%; z-index: 3; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(10,8,5,.55); color: #fff; font-size: 28px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0 0 3px; }
+.dnav.prev { left: 10px; } .dnav.next { right: 10px; }
+.dcount { position: absolute; left: 12px; bottom: 12px; z-index: 3; padding: 4px 10px; border-radius: 999px; background: rgba(10,8,5,.6); color: #fff; font-size: 12px; letter-spacing: .08em; }
+.dphoto .mono { width: 38%; }
+.dinfo { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dcode { font-size: 12px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.dname { margin: 0; font: 500 clamp(30px, 6vw, 46px)/1.08 var(--font-display); letter-spacing: 0.04em; color: var(--champ-hi); overflow-wrap: anywhere; }
+.dprice { margin-top: 4px; font: 600 36px/1 var(--font-display); letter-spacing: 0.03em; color: var(--champ-hi); font-variant-numeric: lining-nums tabular-nums; }
+.ddesc { margin: 6px 0 0; max-width: 52ch; color: var(--fg); opacity: 0.88; }
+.specs-list { margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.specs-list div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.specs-list dt { color: var(--muted); }
+.specs-list dd { margin: 0; text-align: right; color: var(--fg); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.actions .wa { margin-top: 0; min-height: 50px; padding: 0 26px; font-size: 13px; }
+.wa.solid { background: var(--g-champ); border-color: var(--champ-hi); color: var(--ink); }
+.wa.solid:hover { filter: brightness(1.08); }
+
+/* footer */
+.foot { margin-top: 56px; padding-top: 26px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; justify-content: space-between; color: var(--muted); font-size: 14px; }
+.foot strong { color: var(--fg); font-weight: 600; }
+.foot a { color: var(--champ); }
+.social { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
+.social a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; text-decoration: none; }
+.social svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.foot-logo { display: flex; align-items: center; gap: 14px; }
+.foot-logo .ring { width: 56px; padding: 2px; border-radius: 50%; background: conic-gradient(from 200deg, #f2e3c4, #a98650, #f2e3c4, #cdb07a, #a98650, #f2e3c4); }
+.foot-logo img { display: block; width: 100%; height: auto; border-radius: 50%; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 8h22M3 14h22M3 20h22"/></svg>
+    </button>
+    <a class="lockup" href="#inicio" aria-label="Daré Joyería, inicio">
+      <span class="dr">DR</span>
+      <span class="word">Daré Joyería</span>
+    </a>
+    <div class="top-r">
+      <a class="icon-btn" href="#buscar" aria-label="Buscar piezas">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M18 18l7 7"/></svg>
+      </a>
+      <a class="icon-btn" id="wa-top" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 5h20v14H11l-6 5v-5H4z"/><path d="M9 10h10M9 14h6"/></svg>
+      </a>
+    </div>
+  </header>
+  <nav class="mainnav" id="nav" aria-label="Secciones">
+    <a href="#inicio" data-nav="inicio">Inicio</a>
+    <a href="#colecciones" data-nav="colecciones">Colecciones</a>
+    <a href="#plata" data-nav="plata">Plata</a>
+    <a href="#oro" data-nav="oro">Oro</a>
+    <a href="#nuevo" data-nav="nuevo">Lo nuevo</a>
+    <a href="#buscar" data-nav="buscar"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M18 18l7 7"/></svg>Buscar</a>
+  </nav>
+
+  <div class="banner" id="banner" hidden>Vista previa con piezas de ejemplo. Las piezas reales del catálogo se cargan aquí.</div>
+
+  <div id="view"></div>
+  <a id="cart-fab" class="cart-fab" href="#carrito" hidden aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Mi pedido <span class="cnt" id="cart-cnt">0</span></a>
+  <p id="nota-oro" class="nota-oro" hidden>Los precios están sujetos a las cotizaciones diarias del oro.</p>
+
+  <footer class="foot">
+    <div class="foot-logo">
+      <span class="ring"><img src="logo.png" alt="Logotipo de Daré Joyería" width="56" height="56" loading="lazy"></span>
+      <span class="caps" style="font-size:13px;color:var(--champ)">Daré Joyería</span>
+    </div>
+    <div><strong>Pedidos</strong><br>WhatsApp <span>614 354 3608</span></div>
+    <div><strong>Síguenos</strong>
+      <div class="social">
+        <a href="https://www.facebook.com/share/1bjV1JFsyR/" target="_blank" rel="noopener" aria-label="Facebook: DARÉ Joyería"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5H16l.5-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21z"/></svg>DARÉ Joyería</a>
+        <a href="https://www.instagram.com/dr_.joyeria" target="_blank" rel="noopener" aria-label="Instagram: dr_.joyeria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zm0 1.8A2.7 2.7 0 0 0 4.8 7.5v9a2.7 2.7 0 0 0 2.7 2.7h9a2.7 2.7 0 0 0 2.7-2.7v-9a2.7 2.7 0 0 0-2.7-2.7zM12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 1.8a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4zm4.9-2.6a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1z"/></svg>dr_.joyeria</a>
+        <a href="https://www.tiktok.com/@dr_.joyeria" target="_blank" rel="noopener" aria-label="TikTok: dr_.joyeria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3c.3 2.3 1.7 3.8 3.9 4v2.9c-1.4 0-2.7-.4-3.9-1.2v6.1a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3a3 3 0 1 0 2.1 2.9V3z"/></svg>dr_.joyeria</a>
+      </div></div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var WA = '526143543608';
+  var MATS = {
+    plata: { nombre: 'Plata', materiales: ['Plata'], clase: 'm-plata' },
+    oro:   { nombre: 'Oro',   materiales: ['Oro sólido', 'Oro hueco'], clase: 'm-oro' }
+  };
+  var TIPOS = [
+    { slug: 'anillos', nombre: 'Anillos' }, { slug: 'aretes', nombre: 'Aretes' },
+    { slug: 'arracadas', nombre: 'Arracadas' }, { slug: 'broqueles', nombre: 'Broqueles' },
+    { slug: 'cadenas', nombre: 'Cadenas' }, { slug: 'collares', nombre: 'Collares', soloPlata: true },
+    { slug: 'diamantes', nombre: 'Diamantes', soloOro: true }, { slug: 'dijes', nombre: 'Dijes' }, { slug: 'esclavas', nombre: 'Esclavas' },
+    { slug: 'hoops', nombre: 'Hoops', soloOro: true }, { slug: 'huggies', nombre: 'Huggies', soloPlata: true }, { slug: 'juego', nombre: 'Juego', soloOro: true }, { slug: 'infantil', nombre: 'Infantil', soloPlata: true }, { slug: 'pulseras', nombre: 'Pulseras', soloPlata: true },
+    { slug: 'pulsos', nombre: 'Pulsos' }, { slug: 'religiosos', nombre: 'Religiosos', soloPlata: true },
+    { slug: 'tobilleras', nombre: 'Tobilleras', soloPlata: true }
+  ];
+  var productos = [];
+  var todos = []; // incluye piezas agotadas (solo accesibles por enlace directo)
+  var orig = 'Todo'; // sección de oro: Todo | Nacional | Italiano | Coreano | Brillantería
+  var sub = 'Todo'; // filtro de oro: Todo | Oro sólido | Oro hueco
+  var view = document.getElementById('view');
+  var nav = document.getElementById('nav');
+  var menuBtn = document.getElementById('menu-btn');
+  var ARROW = '<svg viewBox="0 0 56 14" aria-hidden="true"><path d="M0 7h54M48 1l6 6-6 6"/></svg>';
+
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function waUrl(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
+  function dinero(n) { return '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
+  function textoPieza(p) {
+    return (p.codigo + ' ' + p.nombre + ' ' + (p.tallas || []).map(function (t) { return t.codigo; }).join(' ')).toLowerCase();
+  }
+  function plural(n) { return n + (n === 1 ? ' pieza' : ' piezas'); }
+  function link(href, cls, text) { var a = h('a', cls, text); a.href = href; return a; }
+  document.getElementById('wa-top').href = waUrl('Hola, vi el catálogo de Daré Joyería y quiero más información.');
+
+  menuBtn.addEventListener('click', function () {
+    var open = !nav.classList.contains('open');
+    nav.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  });
+  function closeMenu() {
+    nav.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', 'Abrir menú');
+  }
+
+  function delMaterial(key) {
+    var m = MATS[key].materiales;
+    return productos.filter(function (p) {
+      if (m.indexOf(p.material) === -1) return false;
+      if (key === 'oro' && sub !== 'Todo' && p.material !== sub) return false;
+      if (key === 'oro' && orig !== 'Todo' && p.origen !== orig) return false;
+      return true;
+    });
+  }
+  function matTxt(p) { return p.origen === 'Brillantería' ? '' : p.material; }
+  function claseDe(material) {
+    for (var k in MATS) if (MATS[k].materiales.indexOf(material) !== -1) return MATS[k].clase;
+    return 'm-oro';
+  }
+
+  function crumbs(items) {
+    var el = h('nav', 'crumbs');
+    el.setAttribute('aria-label', 'Ruta');
+    var padre = null;
+    items.forEach(function (it) { if (it.href) padre = it; });
+    if (padre) el.appendChild(link(padre.href, 'back', '‹ Volver'));
+    return el;
+  }
+
+  var tallaPref = null;
+  function tallasDe(p) {
+    if (p.tallas) return p.tallas.map(function (t) { return String(t.talla); });
+    if (p.talla) return [String(p.talla)];
+    var m = /#\s*(\d+)(?:\s*1\/2|(\.5))?/.exec(p.medidas || '');
+    return m ? [m[1] + ((/1\/2/.test(m[0]) || m[2]) ? '.5' : '')] : [];
+  }
+  function largoDe(p) {
+    var m = /(\d+(?:\.\d+)?)\s*cm/.exec(p.medidas || '');
+    return m ? [m[1]] : [];
+  }
+  function valoresDe(p, modo) { return modo === 'largo' ? largoDe(p) : tallasDe(p); }
+  function tieneTalla(p, v, modo) {
+    var ts = valoresDe(p, modo);
+    return v === 'otras' ? !ts.length : ts.indexOf(v) !== -1;
+  }
+  function tallaChips(lista, onChange, modo) {
+    var set = {}, otras = 0;
+    lista.forEach(function (p) {
+      var ts = valoresDe(p, modo);
+      if (!ts.length) otras++;
+      ts.forEach(function (t) { set[t] = (set[t] || 0) + 1; });
+    });
+    var vals = Object.keys(set).sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
+    var row = h('div', 'chips tallas tallas-top');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', modo === 'largo' ? 'Largo' : 'Talla');
+    var items = [['', 'Todas']].concat(vals.map(function (t) { return [t, modo === 'largo' ? t + ' cm' : '#' + t]; }));
+    if (otras) items.push(['otras', modo === 'largo' ? 'Otros' : 'Ajustables y otras']);
+    items.forEach(function (it) {
+      var b = h('button', 'chip', it[1]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', it[0] === '' ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(row.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+        onChange(it[0]);
+      });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  function origChips(onChange) {
+    var row = h('div', 'chips orig');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Sección de oro');
+    ['Todo', 'Nacional', 'Italiano', 'Coreano', 'Brillantería'].forEach(function (v) {
+      var b = h('button', 'chip', v === 'Todo' ? 'Todo el oro' : 'Oro ' + (v === 'Brillantería' ? 'brillantería' : v.toLowerCase()));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', v === orig ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        orig = v;
+        Array.prototype.forEach.call(row.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+        onChange();
+      });
+      row.appendChild(b);
+    });
+    return row;
+  }
+  function subChips(onChange) {
+    var row = h('div', 'chips');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Tipo de oro');
+    ['Todo', 'Oro sólido', 'Oro hueco'].forEach(function (v) {
+      var b = h('button', 'chip', v === 'Todo' ? 'Sólido y hueco' : v);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', v === sub ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        sub = v;
+        Array.prototype.forEach.call(row.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+        onChange();
+      });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  /* página 1 */
+  function renderHome() {
+    var hero = h('section', 'hero');
+    hero.innerHTML =
+      '<div class="hero-in">' +
+      '<h1 class="wordmark">Daré</h1>' +
+      '<div class="joy"><i></i><span>Joyería</span><i></i></div>' +
+      '<a class="cta" href="#colecciones">Descubre más <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5"/></svg></a>' +
+      '</div>';
+    view.appendChild(hero);
+  }
+
+  /* página 2 */
+  function renderColecciones() {
+    var t = h('h1', 'sec-big');
+    t.appendChild(h('small', null, 'Nuestras'));
+    t.appendChild(document.createTextNode('Colecciones'));
+    view.appendChild(t);
+    view.appendChild(h('div', 'sec-rule'));
+    var wrap = h('section', 'colls');
+    ['plata', 'oro'].forEach(function (k) {
+      var a = link('#' + k, 'coll c-' + k);
+      a.setAttribute('aria-label', MATS[k].nombre + ', ver piezas');
+      a.appendChild(h('span', 'coll-name', MATS[k].nombre));
+      a.insertAdjacentHTML('beforeend', ARROW);
+      wrap.appendChild(a);
+    });
+    view.appendChild(wrap);
+  }
+
+  var ORIGS = [
+    { slug: 'nacional', v: 'Nacional', nombre: 'Oro nacional', sub: 'Hecho en México' },
+    { slug: 'italiano', v: 'Italiano', nombre: 'Oro italiano', sub: 'Diseño italiano' },
+    { slug: 'coreano', v: 'Coreano', nombre: 'Oro coreano', sub: 'Estilo coreano' },
+    { slug: 'brillanteria', v: 'Brillantería', nombre: 'Oro brillantería', sub: 'Diamantes y piedras' }
+  ];
+  function oroBase() {
+    var o = ORIGS.filter(function (x) { return x.v === orig; })[0];
+    return o ? '#oro-' + o.slug : '#oro';
+  }
+  function cabeceraOro(host, titulo, sub) {
+    var hd = h('header', 'coleccion-head');
+    hd.appendChild(h('p', 'eyebrow', 'Colección'));
+    var row = h('div', 'head-row');
+    row.appendChild(h('span', 'rule'));
+    var t = h('h1', 'page-title grad', titulo);
+    t.style.setProperty('--g', 'var(--g-oro)');
+    row.appendChild(t);
+    row.appendChild(h('span', 'rule'));
+    hd.appendChild(row);
+    hd.appendChild(h('div', 'star', '✦'));
+    hd.appendChild(h('p', 'sub', sub));
+    host.appendChild(hd);
+  }
+  // Primera pantalla de Oro: elegir entre las 4 secciones
+  function renderOroOrigenes() {
+    orig = 'Todo';
+    view.appendChild(crumbs([{ href: '#inicio', text: 'Inicio' }, { href: '#colecciones', text: 'Colecciones' }, { text: 'Oro' }]));
+    var host = h('div', 'oro-panel');
+    cabeceraOro(host, 'Oro 10K', 'Elige tu sección de oro');
+    var todo = delMaterial('oro');
+    var cards = h('section', 'orig-cards');
+    ORIGS.forEach(function (o) {
+      var n = todo.filter(function (p) { return p.origen === o.v; }).length;
+      var a = link('#oro-' + o.slug, 'orig-card');
+      a.appendChild(h('span', 'on', o.nombre));
+      a.appendChild(h('span', 'os', o.sub));
+      a.appendChild(h('span', 'oc', plural(n)));
+      cards.appendChild(a);
+    });
+    host.appendChild(cards);
+    var top = h('div', 'allwrap');
+    var ab = link('#oro-todo', 'allbtn');
+    ab.textContent = 'Ver todo el oro · ' + plural(todo.length);
+    top.appendChild(ab);
+    host.appendChild(top);
+    view.appendChild(host);
+  }
+
+  var OROIMG = { hoops: 'arracadas', diamantes: 'broqueles', juego: 'collares' };
+  function renderMaterial(k) {
+    var M = MATS[k];
+    var og0 = k === 'oro' ? ORIGS.filter(function (o) { return o.v === orig; })[0] : null;
+    view.appendChild(crumbs(k === 'oro'
+      ? [{ href: '#inicio', text: 'Inicio' }, { href: '#colecciones', text: 'Colecciones' }, { href: '#oro', text: 'Oro' }, { text: og0 ? og0.nombre : 'Oro' }]
+      : [{ href: '#inicio', text: 'Inicio' }, { href: '#colecciones', text: 'Colecciones' }, { text: M.nombre }]));
+    var host = k === 'oro' ? h('div', 'oro-panel') : view;
+    if (k === 'oro') {
+      cabeceraOro(host, og0 ? og0.nombre : 'Oro 10K', 'Elige el tipo de pieza');
+    } else if (k === 'plata') {
+      var hd = h('header', 'coleccion-head');
+      hd.appendChild(h('p', 'eyebrow', 'Colección'));
+      var row = h('div', 'head-row');
+      row.appendChild(h('span', 'rule'));
+      var t = h('h1', 'page-title grad', k === 'oro' ? 'Oro 10K' : 'Plata .925');
+      t.style.setProperty('--g', 'var(--g-' + k + ')');
+      row.appendChild(t);
+      row.appendChild(h('span', 'rule'));
+      hd.appendChild(row);
+      hd.appendChild(h('div', 'star', '✦'));
+      hd.appendChild(h('p', 'sub', k === 'oro' ? 'Elegancia y valor en cada detalle.' : 'Joyería en Plata .925 para cada estilo.'));
+      host.appendChild(hd);
+    } else {
+      var title = h('h1', 'page-title grad', M.nombre);
+      title.style.setProperty('--g', 'var(--g-' + k + ')');
+      view.appendChild(title);
+    }
+    var tiles = h('section', (k === 'plata' || k === 'oro') ? 'arcs' : 'ttiles');
+    var top = h('div', 'allwrap');
+    function paint() {
+      tiles.textContent = '';
+      top.textContent = '';
+      var todos = delMaterial(k);
+      if (k === 'plata' || k === 'oro') {
+        var ab = link('#' + k + '-todo', 'allbtn');
+        ab.textContent = 'Ver todas las piezas · ' + plural(todos.length);
+        top.appendChild(ab);
+      } else {
+        var all = link('#' + k + '-todo', 'ttile all');
+        all.appendChild(h('span', 'n', 'Todas las piezas'));
+        all.appendChild(h('span', 'c', plural(todos.length)));
+        tiles.appendChild(all);
+      }
+      TIPOS.forEach(function (tp) {
+        var n = todos.filter(function (p) { return p.tipo === tp.nombre; }).length;
+        if (k !== 'plata' && tp.soloPlata && !n && tp.slug !== 'collares' && tp.slug !== 'tobilleras') return;
+        if (k === 'oro' && tp.slug === 'diamantes' && (orig === 'Nacional' || orig === 'Italiano' || orig === 'Coreano')) return;
+        if (k === 'plata' && tp.soloOro) return;
+        if (k === 'plata' || k === 'oro') {
+          var arc = link('#' + k + '-' + tp.slug, 'arc' + (n ? '' : ' vacio'));
+          var im = document.createElement('img');
+          im.src = (k === 'oro' ? 'tipos_oro/' + (OROIMG[tp.slug] || tp.slug) : 'tipos/' + tp.slug) + '.jpg'; im.alt = ''; im.loading = 'lazy';
+          arc.appendChild(im);
+          var lab = h('span', 'n', tp.nombre);
+          lab.appendChild(h('small', '', n ? plural(n) : 'Próximamente'));
+          arc.appendChild(lab);
+          tiles.appendChild(arc);
+          return;
+        }
+        var a = link('#' + k + '-' + tp.slug, 'ttile');
+        a.appendChild(h('span', 'n', tp.nombre));
+        a.appendChild(h('span', 'c', n ? plural(n) : 'Próximamente'));
+        tiles.appendChild(a);
+      });
+    }
+    if (k === 'plata' || k === 'oro') host.appendChild(top);
+    host.appendChild(tiles);
+    if (host !== view) view.appendChild(host);
+    paint();
+  }
+
+  // Fotos: las de anillos van como archivo; el resto viaja en paquetes JSON (código → imagen)
+  var jsonCache = {};
+  function cargarJson(u) {
+    if (!jsonCache[u]) jsonCache[u] = fetch(u).then(function (r) { return r.json(); });
+    return jsonCache[u];
+  }
+  function ponFoto(img, v, grande) {
+    if (v.imagen) { img.src = v.imagen; return; }
+    var u = grande ? v.pack : v.thumb;
+    if (!u) return;
+    cargarJson(u).then(function (d) {
+      var s = d[String(v.codigo).toLowerCase()];
+      if (!s) return;
+      if (grande) { img.dataset.g = '1'; img.src = s; }
+      else if (!img.dataset.g) img.src = s;
+    }).catch(function () {});
+  }
+
+  function card(p, sel) {
+    var el = h('article', 'card');
+    var v = p;
+    if (sel && p.tallas) v = p.tallas.filter(function (t) { return String(t.talla) === sel; })[0] || p;
+    var elegida = v !== p;
+    var guardar = function () { tallaPref = elegida ? sel : null; };
+    var photo = link('#pieza-' + p.codigo.toLowerCase(), 'photo ' + claseDe(p.material));
+    photo.addEventListener('click', guardar);
+    photo.setAttribute('aria-label', 'Ver ' + p.nombre + ' ' + v.codigo);
+    if (v.imagen || v.thumb) {
+      var img = document.createElement('img');
+      img.alt = p.nombre + ' ' + v.codigo; img.loading = 'lazy';
+      ponFoto(img, v, false);
+      photo.appendChild(img);
+    } else {
+      photo.appendChild(h('div', 'mono', 'DR'));
+    }
+    if (p.ejemplo) photo.appendChild(h('span', 'tag', 'Ejemplo'));
+    else if (esNuevo(p)) photo.appendChild(h('span', 'tag tag-nuevo', 'Nuevo'));
+    el.appendChild(photo);
+    var info = h('div', 'info');
+    info.appendChild(h('div', 'code', v.codigo));
+    var nm = h('div', 'name');
+    var nl = link('#pieza-' + p.codigo.toLowerCase(), 'name-link', p.nombre);
+    nl.addEventListener('click', guardar);
+    nm.appendChild(nl);
+    info.appendChild(nm);
+    info.appendChild(h('div', 'meta', p.tipo + (matTxt(p) ? ' · ' + matTxt(p) : '') + (elegida ? ' · talla #' + v.talla : (p.tallas ? ' · ' + p.tallas.length + ' tallas' : ''))));
+    var precio = (v.precio != null) ? dinero(v.precio) : '';
+    if (p.tallas && !elegida) {
+      var ps = p.tallas.map(function (t) { return t.precio; });
+      var mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps);
+      precio = (mn === mx ? '' : 'Desde ') + dinero(mn);
+    }
+    if (precio) info.appendChild(h('div', 'price', precio));
+    var multi = p.tallas && !elegida;
+    var a = link(waUrl('Hola, me interesa ' + (multi ? 'el modelo ' : 'la pieza ') + v.codigo + ' (' + p.nombre + (matTxt(p) ? ', ' + matTxt(p) : '') + (elegida ? ', talla ' + v.talla : '') + (precio ? ', ' + precio : '') + ') de Daré Joyería. ' + (multi ? '¿Qué tallas tienen disponibles?' : '¿Está disponible?')), 'wa', 'Pedir por WhatsApp');
+    a.target = '_blank'; a.rel = 'noopener';
+    info.appendChild(a);
+    el.appendChild(info);
+    return el;
+  }
+
+  function listado(titulo, lista, crumbItems, opts) {
+    view.appendChild(crumbs(crumbItems));
+    var title = h('h1', 'page-title grad', titulo);
+    title.style.setProperty('--g', opts.grad || 'var(--g-champ)');
+    view.appendChild(title);
+    var q = '';
+    var tallaSel = '';
+    var grid = h('main', 'grid');
+    var count = h('p', 'count');
+    count.setAttribute('aria-live', 'polite');
+    function paint() {
+      var list = lista().filter(function (p) {
+        if (tallaSel && !tieneTalla(p, tallaSel, opts.filtro)) return false;
+        return !q || textoPieza(p).indexOf(q) !== -1;
+      });
+      grid.textContent = '';
+      list.forEach(function (p) { grid.appendChild(card(p, tallaSel && tallaSel !== 'otras' ? tallaSel : '')); });
+      if (!list.length) grid.appendChild(h('p', 'empty', 'No encontramos piezas con eso. Escríbenos por WhatsApp y te decimos qué hay disponible.'));
+      count.textContent = plural(list.length);
+    }
+    if (opts.oroChips) view.appendChild(origChips(function () { buildChips(); paint(); }));
+    var tcont = h('div', 'tcont');
+    function buildChips() {
+      tcont.textContent = '';
+      tallaSel = '';
+      if (!opts.filtro) return;
+      tcont.appendChild(h('div', 'tlabel tl-top', opts.filtro === 'largo' ? 'Filtra por largo' : 'Filtra por talla'));
+      tcont.appendChild(tallaChips(lista(), function (v) { tallaSel = v; paint(); }, opts.filtro));
+    }
+    view.appendChild(tcont);
+    buildChips();
+    var input = h('input', 'search');
+    input.id = 'buscar-input'; input.type = 'search'; input.placeholder = 'Buscar por código o nombre'; input.autocomplete = 'off';
+    input.setAttribute('aria-label', 'Buscar por código o nombre');
+    input.addEventListener('input', function () { q = input.value.trim().toLowerCase(); paint(); });
+    view.appendChild(input);
+    view.appendChild(count);
+    view.appendChild(grid);
+    paint();
+    return input;
+  }
+
+  function renderProductos(k, slug) {
+    var M = MATS[k];
+    var tp = TIPOS.filter(function (t) { return t.slug === slug; })[0];
+    var etiqueta = tp ? tp.nombre : 'Todas las piezas';
+    listado(M.nombre + ' · ' + etiqueta,
+      function () { return delMaterial(k).filter(function (p) { return !tp || p.tipo === tp.nombre; }); },
+      [{ href: '#inicio', text: 'Inicio' }, { href: '#colecciones', text: 'Colecciones' }, { href: k === 'oro' ? oroBase() : '#' + k, text: M.nombre }, { text: etiqueta }],
+      { grad: 'var(--g-' + k + ')', oroChips: k === 'oro', filtro: tp ? (tp.nombre === 'Anillos' ? 'talla' : (['Cadenas', 'Pulsos', 'Esclavas', 'Infantil'].indexOf(tp.nombre) !== -1 ? 'largo' : null)) : null });
+  }
+
+  var nuevoMat = 'Todo';
+  function esNuevo(p) {
+    if (!p.nuevo) return false;
+    var d = new Date(p.nuevo + 'T12:00:00');
+    return !isNaN(d) && (Date.now() - d.getTime()) < 7 * 86400000;
+  }
+  function renderNuevo() {
+    var input = listado('Lo nuevo',
+      function () {
+        return productos.filter(function (p) {
+          if (!esNuevo(p)) return false;
+          return nuevoMat === 'Todo' || matKey(p.material) === nuevoMat;
+        }).sort(function (a, b) { return a.nuevo < b.nuevo ? 1 : a.nuevo > b.nuevo ? -1 : 0; });
+      },
+      [{ href: '#inicio', text: 'Inicio' }, { text: 'Lo nuevo' }],
+      {});
+    var row = h('div', 'chips');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Material');
+    [['Todo', 'Plata y oro'], ['plata', 'Plata'], ['oro', 'Oro']].forEach(function (it) {
+      var b = h('button', 'chip', it[1]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', it[0] === nuevoMat ? 'true' : 'false');
+      b.addEventListener('click', function () { nuevoMat = it[0]; route(); });
+      row.appendChild(b);
+    });
+    view.insertBefore(row, input);
+    view.insertBefore(h('p', 'empty', 'Piezas que acaban de llegar a Daré Joyería (últimos 7 días).'), row);
+  }
+
+  function renderBuscar() {
+    var input = listado('Buscar',
+      function () { return productos; },
+      [{ href: '#inicio', text: 'Inicio' }, { text: 'Buscar' }],
+      {});
+    input.focus();
+  }
+
+  function matKey(m) {
+    for (var k in MATS) if (MATS[k].materiales.indexOf(m) !== -1) return k;
+    return 'oro';
+  }
+
+  // Galería: fotos extra de la pieza (g/index.json → paquete g/gN.json con código → [fotos])
+  function agregarGaleria(p, ph, gal) {
+    var key = String(p.codigo).toLowerCase();
+    cargarJson('g/index.json').then(function (ix) {
+      var u = ix[key];
+      if (!u) return null;
+      return cargarJson(u).then(function (d) { return d[key]; });
+    }).then(function (extras) {
+      if (!extras || !extras.length || !gal.isConnected) return;
+      var img = ph.querySelector('img');
+      var n = extras.length + 1, idx = 0, principal = '';
+      var strip = h('div', 'dthumbs');
+      var cnt = h('span', 'dcount', '1 / ' + n);
+      function srcDe(i) { return i === 0 ? (principal || img.src) : extras[i - 1]; }
+      function ver(i) {
+        if (idx === 0) principal = img.src;
+        idx = (i + n) % n;
+        img.src = srcDe(idx);
+        cnt.textContent = (idx + 1) + ' / ' + n;
+        [].forEach.call(strip.children, function (b, j) { b.classList.toggle('on', j === idx); });
+      }
+      for (var i = 0; i < n; i++) (function (i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'dthumb' + (i === 0 ? ' on' : '');
+        b.setAttribute('aria-label', 'Ver foto ' + (i + 1) + ' de ' + n);
+        var t = document.createElement('img'); t.alt = ''; t.src = srcDe(i);
+        if (i === 0) img.addEventListener('load', function () { if (idx === 0) t.src = img.src; });
+        b.appendChild(t);
+        b.addEventListener('click', function () { ver(i); });
+        strip.appendChild(b);
+      })(i);
+      ['prev', 'next'].forEach(function (dir) {
+        var a = document.createElement('button');
+        a.type = 'button'; a.className = 'dnav ' + dir;
+        a.setAttribute('aria-label', dir === 'prev' ? 'Foto anterior' : 'Foto siguiente');
+        a.textContent = dir === 'prev' ? '‹' : '›';
+        a.addEventListener('click', function (e) { e.stopPropagation(); ver(idx + (dir === 'prev' ? -1 : 1)); });
+        ph.appendChild(a);
+      });
+      ph.appendChild(cnt);
+      var x0 = null, y0 = 0;
+      ph.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      ph.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); ver(idx + (dx < 0 ? 1 : -1)); }
+      });
+      ph.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); ver(idx - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); ver(idx + 1); }
+      });
+      gal.appendChild(strip);
+    }).catch(function () {});
+  }
+
+  /* ficha de una pieza */
+  // Visor de foto: pellizcar, doble toque, rueda del mouse, arrastrar
+  function abrirZoom(src) {
+    var ov = h('div', 'zoom');
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'Foto ampliada');
+    var stage = h('div', 'zoom-stage');
+    var z = document.createElement('img');
+    z.src = src.src; z.alt = src.alt || ''; z.draggable = false;
+    stage.appendChild(z);
+    ov.appendChild(stage);
+    var cerrar = h('button', 'zoom-x');
+    cerrar.type = 'button'; cerrar.setAttribute('aria-label', 'Cerrar');
+    cerrar.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 6l16 16M22 6L6 22"/></svg>';
+    ov.appendChild(cerrar);
+    var bar = h('div', 'zoom-bar');
+    var mas = h('button', null, '+'), menos = h('button', null, '−'), rest = h('button', 'txt', 'Restablecer');
+    [menos, mas, rest].forEach(function (b) { b.type = 'button'; bar.appendChild(b); });
+    mas.setAttribute('aria-label', 'Acercar'); menos.setAttribute('aria-label', 'Alejar');
+    ov.appendChild(bar);
+    ov.appendChild(h('div', 'zoom-hint', 'Pellizca o toca dos veces para acercar'));
+    var prevOv = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.body.appendChild(ov);
+    cerrar.focus();
+
+    var sc = 1, tx = 0, ty = 0, MAX = 5;
+    function limites() {
+      var w = z.offsetWidth * sc, hh = z.offsetHeight * sc;
+      return { x: Math.max(0, (w - stage.clientWidth) / 2), y: Math.max(0, (hh - stage.clientHeight) / 2) };
+    }
+    function pinta() {
+      var l = limites();
+      tx = Math.max(-l.x, Math.min(l.x, tx));
+      ty = Math.max(-l.y, Math.min(l.y, ty));
+      z.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')';
+      ov.classList.toggle('zoomed', sc > 1.01);
+    }
+    function zoomA(nuevo, cx, cy) {
+      nuevo = Math.max(1, Math.min(MAX, nuevo));
+      var r = stage.getBoundingClientRect();
+      var px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2);
+      var f = nuevo / sc;
+      tx = px - (px - tx) * f; ty = py - (py - ty) * f;
+      sc = nuevo;
+      if (sc === 1) { tx = 0; ty = 0; }
+      pinta();
+    }
+    function centro() { var r = stage.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    mas.addEventListener('click', function () { var c = centro(); zoomA(sc * 1.6, c.x, c.y); });
+    menos.addEventListener('click', function () { var c = centro(); zoomA(sc / 1.6, c.x, c.y); });
+    rest.addEventListener('click', function () { sc = 1; tx = 0; ty = 0; pinta(); });
+
+    var ptrs = {}, d0 = 0, s0 = 1, ultimo = 0, mov = 0;
+    function dist() { var k = Object.keys(ptrs); if (k.length < 2) return 0; var a = ptrs[k[0]], b = ptrs[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+    function medio() { var k = Object.keys(ptrs), a = ptrs[k[0]], b = ptrs[k[1]]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+    stage.addEventListener('pointerdown', function (e) {
+      stage.setPointerCapture(e.pointerId);
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      mov = 0;
+      if (Object.keys(ptrs).length === 2) { d0 = dist(); s0 = sc; }
+    });
+    stage.addEventListener('pointermove', function (e) {
+      var p0 = ptrs[e.pointerId];
+      if (!p0) return;
+      var n = Object.keys(ptrs).length;
+      if (n === 2) {
+        ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var m = medio();
+        if (d0) zoomA(s0 * dist() / d0, m.x, m.y);
+      } else if (n === 1) {
+        var dx = e.clientX - p0.x, dy = e.clientY - p0.y;
+        mov += Math.abs(dx) + Math.abs(dy);
+        ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+        if (sc > 1) { tx += dx; ty += dy; pinta(); }
+      }
+    });
+    function suelta(e) {
+      var habia = !!ptrs[e.pointerId];
+      delete ptrs[e.pointerId];
+      if (!habia || Object.keys(ptrs).length) return;
+      if (mov < 8) {
+        var ahora = Date.now();
+        if (ahora - ultimo < 320) { ultimo = 0; zoomA(sc > 1.01 ? 1 : 2.6, e.clientX, e.clientY); }
+        else {
+          ultimo = ahora;
+          if (e.target === stage && sc === 1) setTimeout(function () { if (ultimo === ahora) cierra(); }, 330);
+        }
+      }
+    }
+    stage.addEventListener('pointerup', suelta);
+    stage.addEventListener('pointercancel', function (e) { delete ptrs[e.pointerId]; });
+    stage.addEventListener('wheel', function (e) { e.preventDefault(); zoomA(sc * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+    stage.addEventListener('dblclick', function (e) { e.preventDefault(); });
+    window.addEventListener('resize', pinta);
+
+    function sync() { z.src = src.src; }
+    src.addEventListener('load', sync);
+    function tecla(e) {
+      if (e.key === 'Escape') cierra();
+      else if (e.key === '+' || e.key === '=') mas.click();
+      else if (e.key === '-') menos.click();
+    }
+    document.addEventListener('keydown', tecla);
+    function cierra() {
+      document.removeEventListener('keydown', tecla);
+      window.removeEventListener('resize', pinta);
+      src.removeEventListener('load', sync);
+      document.body.style.overflow = prevOv;
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+    }
+    cerrar.addEventListener('click', cierra);
+  }
+
+  // ---------- Carrito ----------
+  var cart = [];
+  try { cart = JSON.parse(localStorage.getItem('dare_cart') || '[]'); if (!Array.isArray(cart)) cart = []; } catch (e) { cart = []; }
+  function guardaCart() { try { localStorage.setItem('dare_cart', JSON.stringify(cart)); } catch (e) {} pintaFab(); }
+  function totalPiezas() { return cart.reduce(function (n, i) { return n + i.q; }, 0); }
+  function pintaFab() {
+    var n = totalPiezas();
+    var fab = document.getElementById('cart-fab');
+    document.getElementById('cart-cnt').textContent = n;
+    fab.hidden = n === 0 || location.hash === '#carrito';
+  }
+  function agregaCart(item) {
+    var ex = cart.filter(function (i) { return i.c === item.c; })[0];
+    if (ex) { ex.q += 1; if (item.pr != null) ex.pr = item.pr; } else { item.q = 1; cart.push(item); }
+    guardaCart();
+    var t = h('div', 'toast-cart', 'Agregado a tu pedido ✓');
+    t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 1800);
+  }
+  function baseDe(item) { return todos.filter(function (x) { return x.codigo === item.b; })[0]; }
+  function renderCarrito() {
+    view.appendChild(crumbs([{ href: '#colecciones', text: 'Colecciones' }, { text: 'Mi pedido' }]));
+    var head = h('div', 'coleccion-head');
+    head.appendChild(h('h1', 'page-title cart-title', 'Mi pedido'));
+    view.appendChild(head);
+    // quita del pedido lo que ya no existe o se agotó
+    var vivos = cart.filter(function (i) { var b = baseDe(i); return b && !b.agotado; });
+    if (vivos.length !== cart.length) { cart = vivos; guardaCart(); }
+    if (!cart.length) {
+      var e = h('div', 'cart-empty');
+      e.appendChild(h('p', null, 'Tu pedido está vacío. Agrega las piezas que te gusten y envíalas todas juntas por WhatsApp.'));
+      e.appendChild(link('#colecciones', 'wa solid', 'Ver colecciones'));
+      view.appendChild(e);
+      return;
+    }
+    var list = h('div', 'cart-list');
+    function pinta() {
+      list.textContent = '';
+      var total = 0, sinPrecio = false;
+      cart.forEach(function (i, idx) {
+        var row = h('div', 'cart-item');
+        var ph = h('a', 'ph'); ph.href = '#pieza-' + i.b.toLowerCase();
+        var b = baseDe(i);
+        if (b && (b.imagen || b.thumb)) { var im = document.createElement('img'); im.alt = i.n; var vv = (b.tallas || []).filter(function (t) { return t.codigo === i.c; })[0] || {}; ponFoto(im, { codigo: i.c, imagen: vv.imagen || b.imagen, thumb: b.thumb, pack: b.pack }, false); ph.appendChild(im); } else ph.textContent = 'DR';
+        row.appendChild(ph);
+        var ci = h('div', 'ci');
+        ci.appendChild(h('div', 'cc', i.c));
+        ci.appendChild(h('div', 'cn', i.n));
+        if (i.t) ci.appendChild(h('div', 'cm', 'Talla ' + i.t));
+        var cr = h('div', 'cr');
+        var qty = h('div', 'qty');
+        var mn = h('button', null, '−'); mn.type = 'button'; mn.setAttribute('aria-label', 'Quitar una');
+        var q = h('span', null, String(i.q));
+        var mas = h('button', null, '+'); mas.type = 'button'; mas.setAttribute('aria-label', 'Agregar una');
+        mn.addEventListener('click', function () { if (i.q > 1) { i.q--; guardaCart(); pinta(); } });
+        mas.addEventListener('click', function () { i.q++; guardaCart(); pinta(); });
+        qty.appendChild(mn); qty.appendChild(q); qty.appendChild(mas);
+        cr.appendChild(qty);
+        if (i.pr != null) { cr.appendChild(h('span', 'cp', dinero(i.pr * i.q))); total += i.pr * i.q; } else sinPrecio = true;
+        ci.appendChild(cr);
+        var rm = h('button', 'rm', 'Quitar'); rm.type = 'button';
+        rm.addEventListener('click', function () { cart.splice(idx, 1); guardaCart(); if (!cart.length) draw(); else pinta(); });
+        ci.appendChild(rm);
+        row.appendChild(ci);
+        list.appendChild(row);
+      });
+      tot.innerHTML = '';
+      tot.appendChild(h('span', null, plural(totalPiezas())));
+      if (!sinPrecio) tot.appendChild(h('b', null, dinero(total)));
+      wa.href = waUrl(mensajeCart(total, sinPrecio));
+    }
+    var tot = h('div', 'cart-total');
+    var wa = link('#', 'wa solid', 'Enviar pedido por WhatsApp');
+    wa.target = '_blank'; wa.rel = 'noopener';
+    view.appendChild(list);
+    view.appendChild(tot);
+    view.appendChild(h('p', 'cart-note', 'Los precios están sujetos a las cotizaciones diarias del oro. Te confirmamos disponibilidad y total por WhatsApp.'));
+    var acts = h('div', 'actions');
+    acts.appendChild(wa);
+    acts.appendChild(link('#colecciones', 'wa', 'Seguir viendo piezas'));
+    var vac = h('button', 'rm', 'Vaciar pedido'); vac.type = 'button';
+    vac.addEventListener('click', function () { cart = []; guardaCart(); draw(); });
+    view.appendChild(acts);
+    view.appendChild(vac);
+    pinta();
+  }
+  function mensajeCart(total, sinPrecio) {
+    var l = ['Hola, quiero hacer este pedido de Daré Joyería:', ''];
+    cart.forEach(function (i, n) {
+      l.push((n + 1) + '. ' + i.n + ' (' + i.c + (i.t ? ', talla ' + i.t : '') + ')' + (i.q > 1 ? ' x' + i.q : '') + (i.pr != null ? ' – ' + dinero(i.pr * i.q) : ''));
+    });
+    l.push('');
+    if (!sinPrecio) l.push('Total aproximado: ' + dinero(total));
+    l.push('¿Están disponibles?');
+    return l.join('\n');
+  }
+  window.addEventListener('hashchange', pintaFab);
+
+  function renderPieza(slug) {
+    var p = todos.filter(function (x) { return x.codigo.toLowerCase() === slug; })[0];
+    if (!p) return renderColecciones();
+    var k = matKey(p.material);
+    var tp = TIPOS.filter(function (t) { return t.nombre === p.tipo; })[0];
+    var trail = [{ href: '#inicio', text: 'Inicio' }, { href: '#colecciones', text: 'Colecciones' }, { href: k === 'oro' ? oroBase() : '#' + k, text: MATS[k].nombre }];
+    if (tp) trail.push({ href: '#' + k + '-' + tp.slug, text: tp.nombre });
+    trail.push({ text: p.codigo });
+    view.appendChild(crumbs(trail));
+
+    var box = h('article', 'detail');
+    var ph = h('div', 'dphoto ' + MATS[k].clase);
+    if (p.imagen || p.thumb) {
+      var img = document.createElement('img');
+      img.alt = p.nombre + ' ' + p.codigo;
+      ponFoto(img, p, false);
+      if (!p.imagen) ponFoto(img, p, true);
+      ph.appendChild(img);
+    } else {
+      ph.appendChild(h('div', 'mono', 'DR'));
+    }
+    if (p.ejemplo) ph.appendChild(h('span', 'tag', 'Ejemplo'));
+    else if (p.agotado) ph.appendChild(h('span', 'tag', 'Agotado'));
+    else if (esNuevo(p)) ph.appendChild(h('span', 'tag tag-nuevo', 'Nuevo'));
+    if (ph.querySelector('img')) {
+      ph.classList.add('zoomable');
+      ph.tabIndex = 0;
+      ph.setAttribute('role', 'button');
+      ph.setAttribute('aria-label', 'Ampliar foto');
+      var zb = h('span', 'zoom-btn');
+      zb.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M18 18l7 7M12 8.5v7M8.5 12h7"/></svg>Ampliar';
+      ph.appendChild(zb);
+      ph.addEventListener('click', function () { abrirZoom(ph.querySelector('img')); });
+      ph.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirZoom(ph.querySelector('img')); } });
+    }
+    var gal = h('div', 'dgal');
+    gal.appendChild(ph);
+    box.appendChild(gal);
+    if (ph.querySelector('img')) agregarGaleria(p, ph, gal);
+
+    var info = h('div', 'dinfo');
+    var dcode = h('div', 'dcode', p.codigo);
+    info.appendChild(dcode);
+    info.appendChild(h('h1', 'dname', p.nombre));
+    var dprice = h('div', 'dprice');
+    info.appendChild(dprice);
+    if (p.descripcion) info.appendChild(h('p', 'ddesc', p.descripcion));
+
+    var chipBtns = [];
+    if (p.tallas) {
+      info.appendChild(h('div', 'tlabel', 'Elige tu talla'));
+      var chipsBox = h('div', 'chips tallas');
+      p.tallas.forEach(function (t, i) {
+        var b = h('button', 'chip', '#' + t.talla);
+        b.type = 'button';
+        b.addEventListener('click', function () { pintar(i); });
+        chipBtns.push(b);
+        chipsBox.appendChild(b);
+      });
+      info.appendChild(chipsBox);
+    }
+
+    var dl = h('dl', 'specs-list');
+    function row(label, value) {
+      if (!value) return;
+      var r = h('div');
+      r.appendChild(h('dt', null, label));
+      r.appendChild(h('dd', null, value));
+      dl.appendChild(r);
+    }
+    info.appendChild(dl);
+
+    var acts = h('div', 'actions');
+    var wa = link('#', 'wa solid', 'Pedir por WhatsApp');
+    wa.target = '_blank'; wa.rel = 'noopener';
+    var add = h('button', 'wa add', 'Agregar al pedido');
+    add.type = 'button';
+    acts.appendChild(add);
+    acts.appendChild(wa);
+    acts.appendChild(link(tp ? '#' + k + '-' + tp.slug : '#' + k, 'wa', tp ? 'Volver a ' + tp.nombre : 'Volver'));
+    info.appendChild(acts);
+
+    function pintar(i) {
+      var v = p.tallas ? p.tallas[i] : p;
+      var talla = p.tallas ? v.talla : p.talla;
+      var pr = (v.precio != null) ? dinero(v.precio) : '';
+      dcode.textContent = v.codigo;
+      dprice.textContent = pr;
+      dprice.hidden = !pr;
+      var im = ph.querySelector('img');
+      if (im && v.imagen) { im.src = v.imagen; im.alt = p.nombre + ' ' + v.codigo; }
+      chipBtns.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      dl.textContent = '';
+      if (matTxt(p)) row('Material', p.material + (p.ley ? ' ' + p.ley : ''));
+      if (p.origen) row('Origen', p.origen);
+      row('Tipo', p.tipo);
+      row('Talla', talla ? '#' + talla : '');
+      row('Peso aproximado', v.peso);
+      row('Medidas', v.medidas);
+      add.onclick = function () { agregaCart({ c: v.codigo, b: p.codigo, n: p.nombre, t: talla || '', pr: (v.precio != null ? v.precio : null) }); };
+      wa.href = waUrl('Hola, me interesa la pieza ' + v.codigo + ' (' + p.nombre + (matTxt(p) ? ', ' + matTxt(p) : '') + (talla ? ', talla ' + talla : '') + (pr ? ', ' + pr : '') + ') de Daré Joyería. ¿Está disponible?');
+    }
+    var ini = 0;
+    if (p.tallas && tallaPref) {
+      p.tallas.forEach(function (t, i) { if (String(t.talla) === tallaPref) ini = i; });
+    }
+    tallaPref = null;
+    pintar(ini);
+    if (p.agotado) {
+      wa.textContent = 'Agotado';
+      wa.className = 'wa solid agotado';
+      wa.removeAttribute('href');
+      wa.setAttribute('aria-disabled', 'true');
+      add.hidden = true;
+    }
+    box.appendChild(info);
+    view.appendChild(box);
+  }
+
+  var lastY = 0, prevId = null, memo = {};
+  window.addEventListener('scroll', function () { lastY = window.scrollY; }, { passive: true });
+  function route() {
+    var id = (location.hash || '').replace('#', '');
+    if (prevId !== null) memo[prevId] = lastY;
+    var from = prevId;
+    prevId = id;
+    function pinta() {
+      draw();
+      if (from && from.indexOf('pieza-') === 0 && id.indexOf('pieza-') !== 0 && memo[id] != null) {
+        window.scrollTo(0, memo[id]);
+      }
+    }
+    var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (from === null || quieto) { usaVT = false; return pinta(); }
+    if (document.startViewTransition) {
+      // fundido cruzado de toda la pantalla (fondo, colores y contenido) + la vista sube suavemente
+      usaVT = true;
+      try { document.startViewTransition(pinta); } catch (e) { usaVT = false; pinta(); }
+    } else {
+      usaVT = false;
+      view.classList.add('saliendo');
+      setTimeout(function () { view.classList.remove('saliendo'); pinta(); }, 170);
+    }
+  }
+  var usaVT = false;
+
+  function draw() {
+    var id = (location.hash || '').replace('#', '');
+    var parts = id.split('-');
+    var k = parts[0];
+    view.textContent = '';
+    view.classList.remove('vin');
+    if (!usaVT) { void view.offsetWidth; view.classList.add('vin'); }
+    closeMenu();
+    var seccion = id.indexOf('pieza-') === 0 ? '' : (id === 'colecciones' || id === 'buscar' || id === 'nuevo' || id === 'carrito') ? id : (MATS[k] ? k : 'inicio');
+    nav.classList.add('mini');
+    nav.hidden = (seccion === 'inicio' || seccion === 'colecciones');
+    var esOro = k === 'oro' && id.indexOf('pieza-') !== 0;
+    if (id.indexOf('pieza-') === 0) {
+      var pp = todos.filter(function (x) { return x.codigo.toLowerCase() === id.slice(6); })[0];
+      esOro = !!pp && pp.material !== 'Plata';
+    }
+    document.documentElement.classList.toggle('tema-oro', esOro);
+    document.getElementById('nota-oro').hidden = !esOro;
+    Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
+      if (a.getAttribute('data-nav') === seccion) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+    if (id.indexOf('pieza-') === 0) return renderPieza(id.slice(6));
+    if (id === 'carrito') return renderCarrito();
+    if (id === 'colecciones') return renderColecciones();
+    if (id === 'buscar') return renderBuscar();
+    if (id === 'nuevo') return renderNuevo();
+    if (!MATS[k]) return renderHome();
+    if (parts.length === 1) return k === 'oro' ? renderOroOrigenes() : renderMaterial(k);
+    var slug = parts.slice(1).join('-');
+    if (k === 'oro') {
+      var og = ORIGS.filter(function (o) { return o.slug === slug; })[0];
+      if (og) { orig = og.v; return renderMaterial('oro'); }
+    }
+    if (slug !== 'todo' && !TIPOS.some(function (t) { return t.slug === slug; })) return k === 'oro' ? renderOroOrigenes() : renderMaterial(k);
+    renderProductos(k, slug);
+  }
+
+  window.addEventListener('hashchange', route);
+  fetch('productos.json')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      todos = data;
+      productos = data.filter(function (p) { return !p.agotado; });
+      document.getElementById('banner').hidden = !data.some(function (p) { return p.ejemplo; });
+      pintaFab();
+      route();
+    })
+    .catch(function () {
+      view.appendChild(h('p', 'empty', 'No se pudo cargar el catálogo. Recarga la página.'));
+    });
+})();
+</script>
+
+</body></html>
