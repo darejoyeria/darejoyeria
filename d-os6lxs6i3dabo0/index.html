@@ -188,12 +188,14 @@ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 
 /* ====== Catálogo ====== */
 function cargarCat(){
-  fetch('../productos.json?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+  fetch('../productos.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    if(navigator.onLine){try{localStorage.setItem('dare_cat_fecha',new Date().toISOString());}catch(e){}}
     CAT=d.filter(function(p){return !p.ejemplo;});IDX={};
     CAT.forEach(function(p){IDX[p.codigo.toUpperCase()]={p:p,v:p};(p.tallas||[]).forEach(function(t){IDX[String(t.codigo).toUpperCase()]={p:p,v:t};});});
     catOk=true;catErr=false;render();
   }).catch(function(){catErr=true;render();});
 }
+function fechaCat(){try{var f=localStorage.getItem('dare_cat_fecha');if(!f)return '';var d=new Date(f);var c=fCorta(ymd(d));c=c==='Hoy'?'de hoy':c==='Ayer'?'de ayer':'del '+c;return ' '+c+' a las '+pad(d.getHours())+':'+pad(d.getMinutes());}catch(e){return '';}}
 function esOro(m){return /oro/i.test(m||'');}
 function costoDe(precio,material,tipo){
   var a=S.ajustes;if(!precio)return 0;
@@ -203,10 +205,11 @@ function costoDe(precio,material,tipo){
 function precioV(p,v){return v.precio!=null?v.precio:(p.tallas&&p.tallas[0]?p.tallas[0].precio:p.precio);}
 function esNuevo(p){return p.nuevo&&diff(p.nuevo,hoy())<=7;}
 var jsonCache={};
-function cargarJson(u){if(!jsonCache[u])jsonCache[u]=fetch('../'+u).then(function(r){return r.json();});return jsonCache[u];}
+function cargarJson(u){if(!jsonCache[u])jsonCache[u]=fetch('../'+u).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(e){delete jsonCache[u];throw e;});return jsonCache[u];}
 function ponFoto(img,p,v,grande){
   v=v||p;
   if(v.imagen||p.imagen){img.src='../'+(v.imagen||p.imagen);return;}
+  if(grande&&(v.thumb||p.thumb))ponFoto(img,p,v,false);
   var u=grande?(v.pack||p.pack):(v.thumb||p.thumb);if(!u)return;
   cargarJson(u).then(function(d){var s=d[String(v.codigo).toLowerCase()]||d[String(p.codigo).toLowerCase()];if(s)img.src=s;}).catch(function(){});
 }
@@ -320,6 +323,7 @@ function vCatalogo(){
   var o='<div class="top"><h1>Catálogo</h1><a class="ib" href="'+SITIO+'" target="_blank" rel="noopener" aria-label="Abrir página">'+ico('gem')+'</a></div>';
   if(!catOk)return o+'<div class="card"><div class="empty">'+(catErr?'No se pudo cargar el catálogo. Revisa tu internet.<br><br><button class="btn sm" data-a="recat">Reintentar</button>':'Cargando catálogo…')+'</div></div>';
   var tipos={};CAT.forEach(function(p){if(catF.mat==='Todo'||(catF.mat==='Oro')===esOro(p.material))tipos[p.tipo]=1;});
+  if(!navigator.onLine)o+='<div class="card" style="padding:10px 14px"><span class="chip warn">Sin internet</span> <span class="sub">Catálogo guardado'+fechaCat()+'</span></div>';
   o+='<input type="search" id="q" placeholder="Buscar código o nombre (ej. PAN289, cartier)" value="'+esc(catF.q)+'" autocomplete="off">';
   o+='<div class="seg" style="margin-top:8px">'+['Todo','Plata','Oro'].map(function(m){return '<button data-a="cm" data-v="'+m+'" class="'+(catF.mat===m?'on':'')+'">'+m+'</button>';}).join('')+'<button data-a="cs" data-v="nuevo" class="'+(catF.solo==='nuevo'?'on':'')+'">Nuevo</button><button data-a="cs" data-v="agotado" class="'+(catF.solo==='agotado'?'on':'')+'">Agotado</button></div>';
   o+='<div class="seg">'+['Todos'].concat(Object.keys(tipos).sort()).map(function(t){return '<button data-a="ct" data-v="'+esc(t)+'" class="'+(catF.tipo===t?'on':'')+'">'+esc(t)+'</button>';}).join('')+'</div>';
@@ -462,7 +466,8 @@ function hojaCli(nombre){
 function hojaAjustes(){
   var a=S.ajustes;
   var o=hd('Ajustes');
-  o+='<div class="card"><h3>Candado</h3><div class="sub">'+(a.pin?'Tu app pide PIN al abrir.':'Pon un PIN de 4 números para que nadie más vea tus pedidos.')+'</div><label class="f"><span>'+(a.pin?'Nuevo PIN':'PIN')+'</span><input id="a-pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••"></label><div class="btns"><button class="btn sm" data-a="spin">Guardar PIN</button>'+(a.pin?'<button class="btn sm dan" data-a="qpin">Quitar PIN</button>':'')+'</div></div>';
+  o+='<div class="card"><h3>Candado</h3><div class="sub">Tu app pide PIN al abrir y cuando regresas después de un minuto.</div><label class="f"><span>Nuevo PIN</span><input id="a-pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••"></label><div class="btns"><button class="btn sm" data-a="spin">Cambiar PIN</button></div></div>';
+  o+='<div class="card"><h3>Sin internet</h3><div class="sub">Pedidos, agenda y ventas siempre funcionan sin internet. El catálogo usa la última versión que se descargó'+fechaCat()+'. Para ver también las fotos sin internet, descárgalas aquí (unos 34 MB, mejor con WiFi).</div><div class="btns"><button class="btn sm" data-a="offfotos" id="offbtn">Descargar fotos</button></div></div>';
   o+='<div class="card"><h3>Cálculo de ganancia</h3><div class="sub">Con esto la app estima lo que te cuesta cada pieza a partir del precio de tu página.</div><div class="two"><label class="f"><span>Plata (×)</span><input id="a-mp" inputmode="decimal" value="'+a.mPlata+'"></label><label class="f"><span>Oro (×)</span><input id="a-mo" inputmode="decimal" value="'+a.mOro+'"></label></div><label class="f"><span>Broqueles de oro (×)</span><input id="a-mb" inputmode="decimal" value="'+a.mBroq+'"></label><div class="btns"><button class="btn sm" data-a="smarg">Guardar</button></div></div>';
   o+='<div class="card"><h3>Respaldo</h3><div class="sub">Tus pedidos, clientes y agenda se guardan solo en este iPhone. Haz un respaldo de vez en cuando (y antes de cambiar de teléfono).</div><div class="btns"><button class="btn sm" data-a="exp">Guardar respaldo</button><label class="btn sm" style="cursor:pointer">Cargar respaldo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>';
   o+='<div class="sub" style="text-align:center;margin-top:14px">'+S.pedidos.length+' pedidos · '+S.clientes.length+' clientes · '+S.eventos.length+' recordatorios</div>';
@@ -474,16 +479,35 @@ function exportar(){
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
 }
 
+function bajarFotos(btn){
+  if(!('caches' in window)){toast('Tu iPhone no permite guardar fotos aquí');return;}
+  if(!navigator.onLine){toast('Necesitas internet para descargarlas');return;}
+  var U={};CAT.forEach(function(p){[p].concat(p.tallas||[]).forEach(function(v){if(v.imagen)U['../'+v.imagen]=1;if(v.thumb)U['../'+v.thumb]=1;});});
+  var L=Object.keys(U),n=0,mal=0;if(!L.length){toast('El catálogo aún no carga');return;}
+  btn.disabled=true;
+  caches.open('dare-dueno-v1').then(function(c){
+    function sig(){if(!L.length){btn.disabled=false;btn.textContent=mal?'Listo ('+mal+' fallaron, intenta otra vez)':'Fotos guardadas ✓';try{localStorage.setItem('dare_fotos',hoy());}catch(e){}return;}
+      var u=L.shift(),abs=new URL(u,location.href).href;
+      fetch(abs,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return c.put(abs,r);}).catch(function(){mal++;}).then(function(){n++;btn.textContent='Descargando… '+Math.round(n/(n+L.length)*100)+'%';sig();});}
+    for(var i=0;i<4;i++)sig();
+  });
+}
+
 /* ====== Candado ====== */
-var pinIn='';
-function lock(){if(!S.ajustes.pin)return;pinIn='';$('#lock').classList.add('on');pintaPins();}
-function pintaPins(){$('#pins').innerHTML=[0,1,2,3].map(function(i){return '<i class="'+(i<pinIn.length?'f':'')+'"></i>';}).join('');}
+var pinIn='',pinModo='entrar',pinNuevo='';
+function lock(){pinIn='';pinModo=S.ajustes.pin?'entrar':'crear';$('#lock').classList.add('on');pintaPins();}
+function msgPin(){$('#lock .sub').textContent=pinModo==='crear'?'Crea tu PIN de 4 números':pinModo==='confirmar'?'Escríbelo otra vez':'Escribe tu PIN';}
+function pintaPins(){msgPin();$('#pins').innerHTML=[0,1,2,3].map(function(i){return '<i class="'+(i<pinIn.length?'f':'')+'"></i>';}).join('');}
 $('#kp').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(function(k){return k?'<button data-k="'+k+'">'+k+'</button>':'<span></span>';}).join('');
 $('#kp').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-k');
   if(k==='⌫')pinIn=pinIn.slice(0,-1);else if(pinIn.length<4)pinIn+=k;pintaPins();
-  if(pinIn.length===4){if(pinIn===S.ajustes.pin){$('#lock').classList.remove('on');}else{var p=$('#pins');p.classList.add('shake');setTimeout(function(){p.classList.remove('shake');pinIn='';pintaPins();},380);}}});
+  if(pinIn.length===4){
+    if(pinModo==='crear'){pinNuevo=pinIn;pinModo='confirmar';setTimeout(function(){pinIn='';pintaPins();},150);return;}
+    if(pinModo==='confirmar'){if(pinIn===pinNuevo){S.ajustes.pin=pinIn;save();$('#lock').classList.remove('on');toast('PIN guardado');return;}pinModo='crear';}
+    else if(pinIn===S.ajustes.pin){$('#lock').classList.remove('on');return;}
+    var p=$('#pins');p.classList.add('shake');setTimeout(function(){p.classList.remove('shake');pinIn='';pintaPins();},380);}});
 var ocultoDesde=0;
-document.addEventListener('visibilitychange',function(){if(document.hidden)ocultoDesde=Date.now();else{if(S.ajustes.pin&&ocultoDesde&&Date.now()-ocultoDesde>60000)lock();if(Date.now()-ocultoDesde>600000)cargarCat();render();}});
+document.addEventListener('visibilitychange',function(){if(document.hidden)ocultoDesde=Date.now();else{if(ocultoDesde&&Date.now()-ocultoDesde>60000)lock();if(Date.now()-ocultoDesde>600000)cargarCat();render();}});
 
 /* ====== Eventos ====== */
 document.addEventListener('click',function(e){
@@ -532,7 +556,7 @@ document.addEventListener('click',function(e){
     case 'bevt':S.eventos=S.eventos.filter(function(x){return x.id!==id;});save();cerrar();render();break;
     case 'gcli':var nm=t.getAttribute('data-n'),cc=S.clientes.filter(function(x){return x.nombre===nm;})[0];if(!cc){cc={id:uid(),nombre:nm};S.clientes.push(cc);}cc.tel=$('#c-tel').value.trim();cc.notas=$('#c-not').value;S.pedidos.forEach(function(p){if(p.cliente===nm&&!p.tel)p.tel=cc.tel;});save();cerrar();toast('Cliente guardado');render();break;
     case 'spin':var pn=$('#a-pin').value;if(!/^\d{4}$/.test(pn)){toast('El PIN son 4 números');break;}S.ajustes.pin=pn;save();toast('PIN guardado');hojaAjustes();break;
-    case 'qpin':S.ajustes.pin='';save();toast('PIN quitado');hojaAjustes();break;
+    case 'offfotos':bajarFotos(t);break;
     case 'smarg':S.ajustes.mPlata=num($('#a-mp').value)||1.08;S.ajustes.mOro=num($('#a-mo').value)||1.6;S.ajustes.mBroq=num($('#a-mb').value)||2;save();toast('Guardado');render();break;
     case 'exp':exportar();break;
   }
@@ -553,6 +577,9 @@ document.addEventListener('change',function(e){
 });
 
 lock();render();cargarCat();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+window.addEventListener('online',function(){cargarCat();toast('De vuelta en línea');});
+window.addEventListener('offline',function(){render();toast('Sin internet: todo sigue funcionando');});
 })();
 </script>
 </body>
