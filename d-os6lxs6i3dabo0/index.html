@@ -277,7 +277,7 @@ function vInicio(){
   var aps=act.filter(function(p){return estado(p)==='apartado';}).sort(function(a,b){return vence(a).localeCompare(vence(b));});
   var prox=[];for(var i=1;i<=7&&prox.length<6;i++){var dd=addD(d,i);cosasDe(dd).forEach(function(c){c.f=dd;prox.push(c);});}
   var nuevos=CAT.filter(esNuevo).length,ag=CAT.filter(function(p){return p.agotado;}).length;
-  var o='<div class="top"><div><div class="sub">'+esc(fLarga(d).replace(/^./,function(c){return c.toUpperCase();}))+'</div><h1>Hola, David</h1></div><button class="ib" data-a="ajustes" aria-label="Ajustes">'+ico('gear')+'</button></div>';
+  var o='<div class="top"><div><div class="sub">'+esc(fLarga(d).replace(/^./,function(c){return c.toUpperCase();}))+'</div><h1 id="hola" style="-webkit-user-select:none;user-select:none">Hola, David</h1></div><button class="ib" data-a="ajustes" aria-label="Ajustes">'+ico('gear')+'</button></div>';
   o+='<div class="grid2"><div class="stat tap" data-tab="pedidos"><div class="k">Por cobrar</div><div class="v money">'+$$(cobrar)+'</div><div class="d">'+act.length+' pedido'+(act.length===1?'':'s')+' activo'+(act.length===1?'':'s')+'</div></div>';
   o+='<div class="stat tap" data-tab="ventas"><div class="k">Ventas de '+MES[new Date().getMonth()]+'</div><div class="v money">'+$$(vt)+'</div><div class="d">Ganancia '+$$(vg)+'</div></div></div>';
   var web=S.pedidos.filter(function(p){return p.nuevo&&activo(p);});
@@ -486,6 +486,27 @@ function hojaCli(nombre){
   abrir(o);
 }
 
+/* Visitas (escondida: 3 toques en "Hola, David") */
+var toques=0,toqueT=0;
+document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('#hola'))return;var n=Date.now();toques=n-toqueT<600?toques+1:1;toqueT=n;if(toques>=3){toques=0;hojaVisitas();}});
+function hojaVisitas(){
+  var o=hd('Visitas a tu página');
+  o+='<div id="vis"><div class="empty">Cargando…</div></div>';
+  abrir(o);
+  var u=S.ajustes.webUrl,box=$('#vis');
+  if(!u){box.innerHTML='<div class="empty">Primero conecta tu hoja en Ajustes → Pedidos de la página.</div>';return;}
+  if(!navigator.onLine){box.innerHTML='<div class="empty">Necesitas internet para ver las visitas.</div>';return;}
+  fetch(u+(u.indexOf('?')<0?'?':'&')+'stats=1&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    if(d.hoy==null){box.innerHTML='<div class="empty">Tu hoja todavía no cuenta visitas.</div>';return;}
+    var mx=Math.max.apply(null,(d.porDia||[]).map(function(x){return x.personas;}).concat([1]));
+    var h='<div class="grid2" style="grid-template-columns:1fr 1fr 1fr"><div class="stat"><div class="k">Hoy</div><div class="v">'+d.hoy+'</div></div><div class="stat"><div class="k">7 días</div><div class="v">'+d.d7+'</div></div><div class="stat"><div class="k">15 días</div><div class="v">'+d.d15+'</div></div></div>';
+    h+='<div class="sub" style="margin:8px 2px">Personas distintas que entraron a darejoyeria.com. Cada teléfono o compu cuenta una vez por día.</div>';
+    h+='<div class="card"><h3>Día por día</h3><div style="display:flex;align-items:flex-end;gap:4px;height:130px;margin-top:8px">'+(d.porDia||[]).map(function(x){var p=Math.round(x.personas/mx*100);return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px"><span style="font-size:10px;color:var(--champ)">'+(x.personas||'')+'</span><i style="display:block;width:100%;height:'+Math.max(p,2)+'%;border-radius:4px 4px 0 0;background:'+(x.personas?'var(--g)':'var(--s3)')+'"></i></div>';}).join('')+'</div><div style="display:flex;gap:4px;margin-top:4px">'+(d.porDia||[]).map(function(x,i){var dd=pd(x.dia);return '<span style="flex:1;text-align:center;font-size:9.5px;color:var(--muted)">'+(i%2===0||i===14?dd.getDate():'')+'</span>';}).join('')+'</div></div>';
+    h+='<div class="btns"><button class="btn sm" data-a="vis">Actualizar</button></div>';
+    box.innerHTML=h;
+  }).catch(function(){box.innerHTML='<div class="empty">No se pudieron cargar las visitas. Intenta de nuevo.</div>';});
+}
+
 /* Ajustes */
 function hojaAjustes(){
   var a=S.ajustes;
@@ -568,6 +589,7 @@ document.addEventListener('click',function(e){
     case 'bevt':S.eventos=S.eventos.filter(function(x){return x.id!==id;});save();cerrar();render();break;
     case 'gcli':var nm=t.getAttribute('data-n'),cc=S.clientes.filter(function(x){return x.nombre===nm;})[0];if(!cc){cc={id:uid(),nombre:nm};S.clientes.push(cc);}cc.tel=$('#c-tel').value.trim();cc.notas=$('#c-not').value;S.pedidos.forEach(function(p){if(p.cliente===nm&&!p.tel)p.tel=cc.tel;});save();cerrar();toast('Cliente guardado');render();break;
     case 'offfotos':bajarFotos(t);break;
+    case 'vis':hojaVisitas();break;
     case 'sweb':var wu=$('#a-web').value.trim();if(wu&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(wu)){toast('Ese no parece el link de la hoja');break;}S.ajustes.webUrl=wu;save();if(wu)sincWeb(true);else{toast('Desconectado');$('#webst').textContent=estadoWeb();}break;
     case 'smarg':S.ajustes.mPlata=num($('#a-mp').value)||1.08;S.ajustes.mOro=num($('#a-mo').value)||1.6;S.ajustes.mBroq=num($('#a-mb').value)||2;S.ajustes.pCosto=num($('#a-pc').value)||50;save();toast('Guardado');render();break;
     case 'exp':exportar();break;

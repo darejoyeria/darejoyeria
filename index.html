@@ -1345,6 +1345,17 @@ a.photo { text-decoration: none; cursor: pointer; }
 (function () {
   var PEDIDOS_URL = 'https://script.google.com/macros/s/AKfycbxME8UZ2wZ8t5l5nTfKBeWfjPbKmT-0yIjWy-fyAnpIvgsGHHXVEFkMRQMUPL-oXkr3/exec';
   if (!PEDIDOS_URL) return;
+  // Cuenta de visitas: una vez al día por teléfono/compu. darejoyeria.com/?yo=1 hace que tu teléfono no cuente.
+  try {
+    if (/[?&]yo=1/.test(location.search)) localStorage.setItem('dare_yo', '1');
+    var hoyV = new Date().toLocaleDateString('en-CA');
+    if (!localStorage.getItem('dare_yo') && localStorage.getItem('dare_visita') !== hoyV) {
+      var vid = localStorage.getItem('dare_vid') || (Math.random().toString(36).slice(2) + Date.now().toString(36));
+      localStorage.setItem('dare_vid', vid);
+      localStorage.setItem('dare_visita', hoyV);
+      setTimeout(function () { enviar({ visita: 1, v: vid }); }, 1500);
+    }
+  } catch (e) {}
   var css = document.createElement('style');
   css.textContent = '.rp-ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}' +
     '.rp-bx{width:100%;max-width:460px;background:#0e0d0c;border:1px solid #5d4e35;border-bottom:0;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));color:#efe6d3;font:15px/1.45 Manrope,system-ui,sans-serif}' +
