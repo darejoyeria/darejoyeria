@@ -1,6 +1,6 @@
 /* Daré Dueño: funciona sin internet */
-var C='dare-dueno-v1';
-var SHELL=['./','./index.html','./manifest.json','../logo.png','../apple-touch-icon.png','../favicon.png'];
+var C='dare-dueno-v2';
+var SHELL=['./','./index.html','./manifest.json','./icono-180.png','./icono-192.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 function clave(req){var u=new URL(req.url);u.search='';return u.href;}
