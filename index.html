@@ -769,6 +769,7 @@ a.photo { text-decoration: none; cursor: pointer; }
     var multi = p.tallas && !elegida;
     var a = link(waUrl('Hola, me interesa ' + (multi ? 'el modelo ' : 'la pieza ') + v.codigo + ' (' + p.nombre + (matTxt(p) ? ', ' + matTxt(p) : '') + (elegida ? ', talla ' + v.talla : '') + (precio ? ', ' + precio : '') + ') de Daré Joyería. ' + (multi ? '¿Qué tallas tienen disponibles?' : '¿Está disponible?')), 'wa', 'Pedir por WhatsApp');
     a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('data-pedido', JSON.stringify({ items: [{ c: v.codigo, n: p.nombre, t: elegida ? String(v.talla) : '', q: 1, pr: v.precio != null ? v.precio : (p.tallas ? Math.min.apply(null, p.tallas.map(function (t) { return t.precio; })) : null), m: p.material, tp: p.tipo }] }));
     info.appendChild(a);
     el.appendChild(info);
     return el;
@@ -1110,6 +1111,7 @@ a.photo { text-decoration: none; cursor: pointer; }
       tot.appendChild(h('span', null, plural(totalPiezas())));
       if (!sinPrecio) tot.appendChild(h('b', null, dinero(total)));
       wa.href = waUrl(mensajeCart(total, sinPrecio));
+      wa.setAttribute('data-pedido', JSON.stringify({ items: cart.map(function (i) { var b = baseDe(i) || {}; return { c: i.c, n: i.n, t: i.t || '', q: i.q, pr: i.pr, m: b.material, tp: b.tipo }; }) }));
     }
     var tot = h('div', 'cart-total');
     var wa = link('#', 'wa solid', 'Enviar pedido por WhatsApp');
@@ -1238,6 +1240,7 @@ a.photo { text-decoration: none; cursor: pointer; }
       row('Peso aproximado', v.peso);
       row('Medidas', v.medidas);
       add.onclick = function () { agregaCart({ c: v.codigo, b: p.codigo, n: p.nombre, t: talla || '', pr: (v.precio != null ? v.precio : null) }); };
+      wa.setAttribute('data-pedido', JSON.stringify({ items: [{ c: v.codigo, n: p.nombre, t: talla ? String(talla) : '', q: 1, pr: v.precio != null ? v.precio : null, m: p.material, tp: p.tipo }] }));
       wa.href = waUrl('Hola, me interesa la pieza ' + v.codigo + ' (' + p.nombre + (matTxt(p) ? ', ' + matTxt(p) : '') + (talla ? ', talla ' + talla : '') + (pr ? ', ' + pr : '') + ') de Daré Joyería. ¿Está disponible?');
     }
     var ini = 0;
@@ -1335,6 +1338,61 @@ a.photo { text-decoration: none; cursor: pointer; }
     .catch(function () {
       view.appendChild(h('p', 'empty', 'No se pudo cargar el catálogo. Recarga la página.'));
     });
+})();
+</script>
+<script>
+/* Registro de pedidos: guarda cada pedido en la hoja de Daré antes de abrir WhatsApp */
+(function () {
+  var PEDIDOS_URL = '';
+  if (!PEDIDOS_URL) return;
+  var css = document.createElement('style');
+  css.textContent = '.rp-ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}' +
+    '.rp-bx{width:100%;max-width:460px;background:#0e0d0c;border:1px solid #5d4e35;border-bottom:0;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));color:#efe6d3;font:15px/1.45 Manrope,system-ui,sans-serif}' +
+    '@media(min-width:600px){.rp-ov{align-items:center}.rp-bx{border-radius:22px;border-bottom:1px solid #5d4e35}}' +
+    '.rp-bx h2{margin:0 0 4px;font:600 26px/1.15 "Cormorant Garamond",Georgia,serif;color:#f0dfbd}.rp-bx p{margin:0 0 14px;color:#9b917c;font-size:14px}' +
+    '.rp-bx label{display:block;margin:10px 0 0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:#9b917c}' +
+    '.rp-bx input{width:100%;box-sizing:border-box;margin-top:5px;min-height:48px;background:#181613;border:1px solid #2a251d;border-radius:12px;padding:10px 12px;color:#efe6d3;font:16px Manrope,system-ui,sans-serif;outline:none}' +
+    '.rp-bx input:focus{border-color:#c9a45c}.rp-bt{display:flex;gap:10px;margin-top:18px}' +
+    '.rp-bt button{flex:1;min-height:48px;border-radius:999px;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer;border:1px solid #5d4e35;background:transparent;color:#d9c3a0}' +
+    '.rp-bt .go{flex:2;border:0;background:linear-gradient(120deg,#f2e3c4,#cdb07a 52%,#ead6a8);color:#15110a}';
+  document.head.appendChild(css);
+  function guardado(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function guarda(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function enviar(datos) {
+    var body = JSON.stringify(datos);
+    try { if (navigator.sendBeacon && navigator.sendBeacon(PEDIDOS_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return; } catch (e) {}
+    try { fetch(PEDIDOS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }); } catch (e) {}
+  }
+  function abrir(href, nueva) { var w = nueva ? window.open(href, '_blank') : null; if (!w) location.href = href; }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-pedido]');
+    if (!a || e.defaultPrevented) return;
+    var datos; try { datos = JSON.parse(a.getAttribute('data-pedido')); } catch (x) { return; }
+    e.preventDefault();
+    var href = a.href, nueva = a.target === '_blank';
+    var ov = document.createElement('div'); ov.className = 'rp-ov';
+    ov.innerHTML = '<form class="rp-bx"><h2>Un último paso</h2><p>¿A nombre de quién apartamos tu pedido? Luego se abre WhatsApp para confirmarlo.</p>' +
+      '<label>Tu nombre<input name="n" autocomplete="name" required maxlength="60" placeholder="Nombre y apellido"></label>' +
+      '<label>Tu WhatsApp (opcional)<input name="t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10 dígitos"></label>' +
+      '<div class="rp-bt"><button type="button" class="no">Cancelar</button><button type="submit" class="go">Continuar a WhatsApp</button></div></form>';
+    document.body.appendChild(ov);
+    var f = ov.querySelector('form');
+    f.n.value = guardado('dare_nombre'); f.t.value = guardado('dare_tel');
+    setTimeout(function () { (f.n.value ? f.querySelector('.go') : f.n).focus(); }, 50);
+    function cierra() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) cierra(); });
+    f.querySelector('.no').addEventListener('click', cierra);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var n = f.n.value.trim(), t = f.t.value.trim();
+      if (!n) { f.n.focus(); return; }
+      guarda('dare_nombre', n); guarda('dare_tel', t);
+      var tot = 0; (datos.items || []).forEach(function (i) { if (i.pr != null) tot += i.pr * (i.q || 1); });
+      enviar({ nombre: n, tel: t, items: datos.items || [], total: tot });
+      cierra();
+      abrir(href, nueva);
+    });
+  }, true);
 })();
 </script>
 
