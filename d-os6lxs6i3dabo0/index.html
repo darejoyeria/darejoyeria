@@ -277,7 +277,7 @@ function vInicio(){
   var aps=act.filter(function(p){return estado(p)==='apartado';}).sort(function(a,b){return vence(a).localeCompare(vence(b));});
   var prox=[];for(var i=1;i<=7&&prox.length<6;i++){var dd=addD(d,i);cosasDe(dd).forEach(function(c){c.f=dd;prox.push(c);});}
   var nuevos=CAT.filter(esNuevo).length,ag=CAT.filter(function(p){return p.agotado;}).length;
-  var o='<div class="top"><div><div class="sub">'+esc(fLarga(d).replace(/^./,function(c){return c.toUpperCase();}))+'</div><h1 id="hola" style="-webkit-user-select:none;user-select:none">Hola, David</h1></div><button class="ib" data-a="ajustes" aria-label="Ajustes">'+ico('gear')+'</button></div>';
+  var o='<div class="top"><div><div class="sub">'+esc(fLarga(d).replace(/^./,function(c){return c.toUpperCase();}))+'</div><h1 id="hola" role="button" style="-webkit-user-select:none;user-select:none;cursor:pointer;touch-action:manipulation">Hola, David</h1></div><button class="ib" data-a="ajustes" aria-label="Ajustes">'+ico('gear')+'</button></div>';
   o+='<div class="grid2"><div class="stat tap" data-tab="pedidos"><div class="k">Por cobrar</div><div class="v money">'+$$(cobrar)+'</div><div class="d">'+act.length+' pedido'+(act.length===1?'':'s')+' activo'+(act.length===1?'':'s')+'</div></div>';
   o+='<div class="stat tap" data-tab="ventas"><div class="k">Ventas de '+MES[new Date().getMonth()]+'</div><div class="v money">'+$$(vt)+'</div><div class="d">Ganancia '+$$(vg)+'</div></div></div>';
   var web=S.pedidos.filter(function(p){return p.nuevo&&activo(p);});
@@ -488,7 +488,9 @@ function hojaCli(nombre){
 
 /* Visitas (escondida: 3 toques en "Hola, David") */
 var toques=0,toqueT=0;
-document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('#hola'))return;var n=Date.now();toques=n-toqueT<600?toques+1:1;toqueT=n;if(toques>=3){toques=0;hojaVisitas();}});
+function toqueHola(e){if(!e.target.closest||!e.target.closest('#hola'))return;var n=Date.now();if(n-toqueT<60)return;toques=n-toqueT<700?toques+1:1;toqueT=n;if(toques>=3){toques=0;hojaVisitas();}}
+document.addEventListener('touchend',toqueHola,{passive:true});
+document.addEventListener('click',toqueHola);
 function hojaVisitas(){
   var o=hd('Visitas a tu página');
   o+='<div id="vis"><div class="empty">Cargando…</div></div>';
@@ -515,7 +517,7 @@ function hojaAjustes(){
   o+='<div class="card"><h3>Sin internet</h3><div class="sub">Pedidos, agenda y ventas siempre funcionan sin internet. El catálogo usa la última versión que se descargó'+fechaCat()+'. Para ver también las fotos sin internet, descárgalas aquí (unos 34 MB, mejor con WiFi).</div><div class="btns"><button class="btn sm" data-a="offfotos" id="offbtn">Descargar fotos</button></div></div>';
   o+='<div class="card"><h3>Cálculo de ganancia</h3><div class="sub">La app saca el precio del proveedor quitando tu aumento al precio de tu página, y de ahí lo que te cuesta a ti.</div><label class="f"><span>Te cuesta (% del precio del proveedor)</span><input id="a-pc" inputmode="decimal" value="'+S.ajustes.pCosto+'"></label><div class="two"><label class="f"><span>Aumento plata (×)</span><input id="a-mp" inputmode="decimal" value="'+a.mPlata+'"></label><label class="f"><span>Aumento oro (×)</span><input id="a-mo" inputmode="decimal" value="'+a.mOro+'"></label></div><label class="f"><span>Aumento broqueles de oro (×)</span><input id="a-mb" inputmode="decimal" value="'+a.mBroq+'"></label><div class="btns"><button class="btn sm" data-a="smarg">Guardar</button></div></div>';
   o+='<div class="card"><h3>Respaldo</h3><div class="sub">Tus pedidos, clientes y agenda se guardan solo en este iPhone. Haz un respaldo de vez en cuando (y antes de cambiar de teléfono).</div><div class="btns"><button class="btn sm" data-a="exp">Guardar respaldo</button><label class="btn sm" style="cursor:pointer">Cargar respaldo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>';
-  o+='<div class="sub" style="text-align:center;margin-top:14px">'+S.pedidos.length+' pedidos · '+S.clientes.length+' clientes · '+S.eventos.length+' recordatorios</div>';
+  o+='<div class="sub" style="text-align:center;margin-top:14px"><span class="tap" data-a="vis" style="opacity:.55;text-decoration:underline">Visitas</span> · '+S.pedidos.length+' pedidos · '+S.clientes.length+' clientes · '+S.eventos.length+' recordatorios</div>';
   abrir(o);
 }
 function exportar(){
@@ -530,7 +532,7 @@ function bajarFotos(btn){
   var U={};CAT.forEach(function(p){[p].concat(p.tallas||[]).forEach(function(v){if(v.imagen)U['../'+v.imagen]=1;if(v.thumb)U['../'+v.thumb]=1;});});
   var L=Object.keys(U),n=0,mal=0;if(!L.length){toast('El catálogo aún no carga');return;}
   btn.disabled=true;
-  caches.open('dare-dueno-v2').then(function(c){
+  caches.open('dare-dueno-v3').then(function(c){
     function sig(){if(!L.length){btn.disabled=false;btn.textContent=mal?'Listo ('+mal+' fallaron, intenta otra vez)':'Fotos guardadas ✓';try{localStorage.setItem('dare_fotos',hoy());}catch(e){}return;}
       var u=L.shift(),abs=new URL(u,location.href).href;
       fetch(abs,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return c.put(abs,r);}).catch(function(){mal++;}).then(function(){n++;btn.textContent='Descargando… '+Math.round(n/(n+L.length)*100)+'%';sig();});}
