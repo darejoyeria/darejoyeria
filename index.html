@@ -17,7 +17,8 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: centered DR lockup with menu, search and WhatsApp icons. Page 1 is a photo hero (wordmark + DESCUBRE). Page 2 is "Nuestras colecciones" with two big photo cards, plata and oro. Then section -> piece type -> product grid, routed by hash. Matte black satin, champagne gold, high-contrast serif in spaced capitals. */
 :root {
@@ -715,8 +716,16 @@ a.photo { text-decoration: none; cursor: pointer; }
 
   // Fotos: las de anillos van como archivo; el resto viaja en paquetes JSON (código → imagen)
   var jsonCache = {};
+  function traer(u, intentos) {
+    return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch(function (e) {
+        if (intentos <= 1) throw e;
+        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return traer(u, intentos - 1); });
+      });
+  }
   function cargarJson(u) {
-    if (!jsonCache[u]) jsonCache[u] = fetch(u).then(function (r) { return r.json(); });
+    // Con datos móviles la descarga puede fallar: reintenta y no guarda el error para siempre
+    if (!jsonCache[u]) jsonCache[u] = traer(u, 3).catch(function (e) { delete jsonCache[u]; throw e; });
     return jsonCache[u];
   }
   function ponFoto(img, v, grande) {
@@ -1326,8 +1335,7 @@ a.photo { text-decoration: none; cursor: pointer; }
   }
 
   window.addEventListener('hashchange', route);
-  fetch('productos.json')
-    .then(function (r) { return r.json(); })
+  traer('productos.json', 4)
     .then(function (data) {
       todos = data;
       productos = data.filter(function (p) { return !p.agotado; });
