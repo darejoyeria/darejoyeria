@@ -502,7 +502,7 @@ a.photo { text-decoration: none; cursor: pointer; }
     var ts = valoresDe(p, modo);
     return v === 'otras' ? !ts.length : ts.indexOf(v) !== -1;
   }
-  function tallaChips(lista, onChange, modo) {
+  function tallaChips(lista, onChange, modo, inicial) {
     var set = {}, otras = 0;
     lista.forEach(function (p) {
       var ts = valoresDe(p, modo);
@@ -515,10 +515,12 @@ a.photo { text-decoration: none; cursor: pointer; }
     row.setAttribute('aria-label', modo === 'largo' ? 'Largo' : 'Talla');
     var items = [['', 'Todas']].concat(vals.map(function (t) { return [t, modo === 'largo' ? t + ' cm' : '#' + t]; }));
     if (otras) items.push(['otras', modo === 'largo' ? 'Otros' : 'Ajustables y otras']);
+    var sel = items.some(function (it) { return it[0] === inicial; }) ? inicial : '';
+    row.dataset.sel = sel;
     items.forEach(function (it) {
       var b = h('button', 'chip', it[1]);
       b.type = 'button';
-      b.setAttribute('aria-pressed', it[0] === '' ? 'true' : 'false');
+      b.setAttribute('aria-pressed', it[0] === sel ? 'true' : 'false');
       b.addEventListener('click', function () {
         Array.prototype.forEach.call(row.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
         onChange(it[0]);
@@ -789,7 +791,11 @@ a.photo { text-decoration: none; cursor: pointer; }
     var title = h('h1', 'page-title grad', titulo);
     title.style.setProperty('--g', opts.grad || 'var(--g-champ)');
     view.appendChild(title);
-    var q = '';
+    // Recuerda la búsqueda y el filtro de esta lista: al volver de una pieza se quedan igual
+    var clave = location.hash || '#';
+    if (!desde || desde.indexOf('pieza-') !== 0 || !estados[clave]) estados[clave] = { q: '', talla: '' };
+    var st = estados[clave];
+    var q = st.q;
     var tallaSel = '';
     var grid = h('main', 'grid');
     var count = h('p', 'count');
@@ -804,21 +810,26 @@ a.photo { text-decoration: none; cursor: pointer; }
       if (!list.length) grid.appendChild(h('p', 'empty', 'No encontramos piezas con eso. Escríbenos por WhatsApp y te decimos qué hay disponible.'));
       count.textContent = plural(list.length);
     }
-    if (opts.oroChips) view.appendChild(origChips(function () { buildChips(); paint(); }));
+    if (opts.oroChips) view.appendChild(origChips(function () { st.talla = ''; buildChips(); paint(); }));
     var tcont = h('div', 'tcont');
     function buildChips() {
       tcont.textContent = '';
       tallaSel = '';
       if (!opts.filtro) return;
+      var ini = st.talla;
       tcont.appendChild(h('div', 'tlabel tl-top', opts.filtro === 'largo' ? 'Filtra por largo' : 'Filtra por talla'));
-      tcont.appendChild(tallaChips(lista(), function (v) { tallaSel = v; paint(); }, opts.filtro));
+      var fila = tallaChips(lista(), function (v) { tallaSel = v; st.talla = v; paint(); }, opts.filtro, ini);
+      tcont.appendChild(fila);
+      tallaSel = fila.dataset.sel || '';
+      st.talla = tallaSel;
     }
     view.appendChild(tcont);
     buildChips();
     var input = h('input', 'search');
     input.id = 'buscar-input'; input.type = 'search'; input.placeholder = 'Buscar por código o nombre'; input.autocomplete = 'off';
     input.setAttribute('aria-label', 'Buscar por código o nombre');
-    input.addEventListener('input', function () { q = input.value.trim().toLowerCase(); paint(); });
+    input.value = st.qTexto || '';
+    input.addEventListener('input', function () { q = input.value.trim().toLowerCase(); st.q = q; st.qTexto = input.value; paint(); });
     view.appendChild(input);
     view.appendChild(count);
     view.appendChild(grid);
@@ -1228,7 +1239,12 @@ a.photo { text-decoration: none; cursor: pointer; }
     add.type = 'button';
     acts.appendChild(add);
     acts.appendChild(wa);
-    acts.appendChild(link(tp ? '#' + k + '-' + tp.slug : '#' + k, 'wa', tp ? 'Volver a ' + tp.nombre : 'Volver'));
+    var volver = link(tp ? '#' + k + '-' + tp.slug : '#' + k, 'wa', vieneDeLista ? 'Volver' : (tp ? 'Volver a ' + tp.nombre : 'Volver'));
+    acts.appendChild(volver);
+    // Si llegó desde una lista (con filtros o búsqueda), "Volver" regresa exactamente ahí
+    [volver, view.querySelector('.crumbs .back')].forEach(function (b) {
+      if (b) b.addEventListener('click', function (e) { if (vieneDeLista) { e.preventDefault(); history.back(); } });
+    });
     info.appendChild(acts);
 
     function pintar(i) {
@@ -1269,13 +1285,15 @@ a.photo { text-decoration: none; cursor: pointer; }
     view.appendChild(box);
   }
 
-  var lastY = 0, prevId = null, memo = {};
+  var lastY = 0, prevId = null, memo = {}, estados = {}, desde = null, vieneDeLista = false;
   window.addEventListener('scroll', function () { lastY = window.scrollY; }, { passive: true });
   function route() {
     var id = (location.hash || '').replace('#', '');
     if (prevId !== null) memo[prevId] = lastY;
     var from = prevId;
     prevId = id;
+    desde = from;
+    if (id.indexOf('pieza-') === 0) vieneDeLista = !!from && from.indexOf('pieza-') !== 0;
     function pinta() {
       draw();
       if (from && from.indexOf('pieza-') === 0 && id.indexOf('pieza-') !== 0 && memo[id] != null) {
