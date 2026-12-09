@@ -162,6 +162,17 @@ a { color: inherit; }
 .oro-panel .arc::after { background: linear-gradient(to top, rgba(240,226,206,.96), transparent 36%); }
 .oro-panel .arc .n { color: #4a2c17; }
 .oro-panel .arc .n small { color: #7a5a3d; }
+/* Categorías en lista vertical: una por renglón, foto en arco a la izquierda y flecha a la derecha */
+.arcs { display: flex; flex-direction: column; gap: 10px; max-width: 560px; margin: 0 auto; }
+.arc { display: flex; align-items: center; gap: 16px; aspect-ratio: auto; min-height: 88px; padding: 8px 20px 8px 10px; border-radius: 16px; background: linear-gradient(90deg, rgba(20,18,15,.92), rgba(12,11,9,.82)); }
+.arc:hover { transform: translateX(4px); }
+.arc img { flex: none; width: 56px; height: 72px; border: 1px solid var(--frame); border-radius: 999px 999px 10px 10px; }
+.arc::after { content: "›"; position: static; inset: auto; margin-left: auto; background: none; font: 300 30px/1 var(--font-display); color: var(--champ); }
+.arc .n { position: static; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left; font-size: clamp(17px, 4.6vw, 20px); letter-spacing: 0.16em; }
+.arc .n small { font-size: 12px; }
+.oro-panel .arc { background: rgba(255,250,242,.78); }
+.oro-panel .arc img { border-color: rgba(255,255,255,.9); }
+.oro-panel .arc::after { background: none; color: #8a6440; }
 
 /* tema Oro: toda la pantalla en tela satinada beige */
 html.tema-oro { --bg: #ebdfce; --fg: #2a1b12; --champ: #5a4636; --champ-hi: #2a1b12; --muted: #6f5844; --surface: #f8f1e6; --surface-2: #efe4d2; --gold: #8a6a3a; --line: rgba(90, 62, 36, 0.25); --frame: #b39a78; --ink: #2a1b12; --g-champ: linear-gradient(120deg, #f6ecd6, #e2cfa4 60%, #f0e1bd); color-scheme: light; }
