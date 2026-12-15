@@ -311,6 +311,8 @@ body::before { transition: opacity .5s ease; }
 .m-plata { --m: #ecece8; }
 .m-oro { --m: #e0b04f; }
 .tag { position: absolute; top: 10px; left: 10px; padding: 4px 8px; background: var(--bg); border: 1px solid var(--gold); border-radius: 999px; color: var(--champ); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+.tag-agotado { background: #2b2622; color: #f1e6d4; border-color: #6b5f52; font-weight: 700; }
+.card-agotada .photo img { opacity: 0.5; filter: grayscale(0.6); }
 .tag-nuevo { background: var(--champ); color: #17130c; border-color: var(--champ); font-weight: 700; }
 .agotado { opacity: 0.45; pointer-events: none; cursor: default; }
 .info { display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 14px; flex: 1; }
@@ -771,6 +773,7 @@ a.photo { text-decoration: none; cursor: pointer; }
       photo.appendChild(h('div', 'mono', 'DR'));
     }
     if (p.ejemplo) photo.appendChild(h('span', 'tag', 'Ejemplo'));
+    else if (p.agotado) { el.classList.add('card-agotada'); photo.appendChild(h('span', 'tag tag-agotado', 'Agotado')); }
     else if (esNuevo(p)) photo.appendChild(h('span', 'tag tag-nuevo', 'Nuevo'));
     el.appendChild(photo);
     var info = h('div', 'info');
@@ -792,6 +795,7 @@ a.photo { text-decoration: none; cursor: pointer; }
     var a = link(waUrl('Hola, me interesa ' + (multi ? 'el modelo ' : 'la pieza ') + v.codigo + ' (' + p.nombre + (matTxt(p) ? ', ' + matTxt(p) : '') + (elegida ? ', talla ' + v.talla : '') + (precio ? ', ' + precio : '') + ') de Daré Joyería. ' + (multi ? '¿Qué tallas tienen disponibles?' : '¿Está disponible?')), 'wa', 'Pedir por WhatsApp');
     a.target = '_blank'; a.rel = 'noopener';
     a.setAttribute('data-pedido', JSON.stringify({ items: [{ c: v.codigo, n: p.nombre, t: elegida ? String(v.talla) : '', q: 1, pr: v.precio != null ? v.precio : (p.tallas ? Math.min.apply(null, p.tallas.map(function (t) { return t.precio; })) : null), m: p.material, tp: p.tipo }] }));
+    if (p.agotado) a = h('span', 'wa agotado', 'Agotado');
     info.appendChild(a);
     el.appendChild(info);
     return el;
@@ -814,8 +818,10 @@ a.photo { text-decoration: none; cursor: pointer; }
     function paint() {
       var list = lista().filter(function (p) {
         if (tallaSel && !tieneTalla(p, tallaSel, opts.filtro)) return false;
+        if (p.agotado && !q) return false;
         return !q || textoPieza(p).indexOf(q) !== -1;
       });
+      if (q) list = list.filter(function (p) { return !p.agotado; }).concat(list.filter(function (p) { return p.agotado; }));
       grid.textContent = '';
       list.forEach(function (p) { grid.appendChild(card(p, tallaSel && tallaSel !== 'otras' ? tallaSel : '')); });
       if (!list.length) grid.appendChild(h('p', 'empty', 'No encontramos piezas con eso. Escríbenos por WhatsApp y te decimos qué hay disponible.'));
@@ -890,7 +896,7 @@ a.photo { text-decoration: none; cursor: pointer; }
 
   function renderBuscar() {
     var input = listado('Buscar',
-      function () { return productos; },
+      function () { return todos; },
       [{ href: '#inicio', text: 'Inicio' }, { text: 'Buscar' }],
       {});
     input.focus();
@@ -1366,6 +1372,11 @@ a.photo { text-decoration: none; cursor: pointer; }
   window.addEventListener('hashchange', route);
   traer('productos.json', 4)
     .then(function (data) {
+      data.forEach(function (p) {
+        if (!p.tallas) return;
+        var hay = p.tallas.filter(function (t) { return !t.agotado; });
+        if (hay.length) p.tallas = hay; else p.agotado = true;
+      });
       todos = data;
       productos = data.filter(function (p) { return !p.agotado; });
       document.getElementById('banner').hidden = !data.some(function (p) { return p.ejemplo; });
