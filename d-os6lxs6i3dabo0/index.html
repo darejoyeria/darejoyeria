@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com; form-action 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Daré Dueño</title>
@@ -119,6 +120,21 @@ nav.tabs button.on{color:var(--hi)}
 .cal button.sel .ds i{background:var(--ink)}
 .bar{height:8px;border-radius:99px;background:var(--s3);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--g)}
+/* Candado (PIN) */
+#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(20px + var(--st)) 20px calc(20px + var(--sb))}
+#lock.on{display:flex}
+#lock .logo{width:96px;height:96px;border-radius:50%;object-fit:cover}
+#lock .msg{font:600 22px var(--fd);color:var(--hi);text-align:center}
+#lock .err{min-height:18px;color:var(--bad);font-size:13px;text-align:center}
+#lock .pins{display:flex;gap:14px}
+#lock .pins i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--champ)}
+#lock .pins i.f{background:var(--champ)}
+#lock .kp{display:grid;grid-template-columns:repeat(3,74px);gap:14px}
+#lock .kp button{height:74px;border-radius:50%;border:1px solid var(--line);background:var(--s1);font:500 28px var(--fd);color:var(--hi);cursor:pointer}
+#lock .kp button:disabled{opacity:.35}
+#lock .lk{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:8px}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
@@ -127,6 +143,7 @@ nav.tabs button.on{color:var(--hi)}
 <nav class="tabs"><div class="in" id="tabs"></div></nav>
 <div class="sheet" id="sheet"><div class="pn" id="pn"></div></div>
 <div class="toast" id="toast"></div>
+<div id="lock" role="dialog" aria-label="Candado"><img class="logo" src="icono-192.png" alt=""><div class="msg" id="lmsg">Escribe tu PIN</div><div class="pins" id="pins"></div><div class="err" id="lerr"></div><div class="kp" id="kp"></div><div><button class="lk" id="lcancel" type="button">Cancelar</button><button class="lk" id="lolvide" type="button">Olvidé mi PIN</button></div></div>
 
 <script>
 (function(){
@@ -594,6 +611,7 @@ function hojaAjustes(){
   o+='<div class="card"><h3>Tu hoja de Google</h3><div class="sub">Con este link te llegan solos los pedidos de tu página y se sincronizan tus datos entre tu iPhone y tu iPad. Pon el mismo link en los dos.</div><label class="f"><span>Link de tu hoja</span><input id="a-web" type="url" autocomplete="off" autocapitalize="off" value="'+esc(S.ajustes.webUrl)+'" placeholder="https://script.google.com/…"></label><div class="sub" id="webst">'+estadoWeb()+'</div><div class="sub" id="sincst">'+estadoSinc()+'</div><div class="btns"><button class="btn sm" data-a="sweb">Guardar y revisar</button><button class="btn sm" data-a="sinc">Sincronizar ahora</button></div></div>';
   o+='<div class="card"><h3>Sin internet</h3><div class="sub">Pedidos, agenda y ventas siempre funcionan sin internet. El catálogo usa la última versión que se descargó'+fechaCat()+'. Para ver también las fotos sin internet, descárgalas aquí (unos 34 MB, mejor con WiFi).</div><div class="btns"><button class="btn sm" data-a="offfotos" id="offbtn">Descargar fotos</button></div></div>';
   o+='<div class="card"><h3>Cálculo de ganancia</h3><div class="sub">La app saca el precio del proveedor quitando tu aumento al precio de tu página, y de ahí lo que te cuesta a ti.</div><label class="f"><span>Te cuesta (% del precio del proveedor)</span><input id="a-pc" inputmode="decimal" value="'+S.ajustes.pCosto+'"></label><div class="two"><label class="f"><span>Aumento plata (×)</span><input id="a-mp" inputmode="decimal" value="'+a.mPlata+'"></label><label class="f"><span>Aumento oro (×)</span><input id="a-mo" inputmode="decimal" value="'+a.mOro+'"></label></div><label class="f"><span>Aumento broqueles de oro (×)</span><input id="a-mb" inputmode="decimal" value="'+a.mBroq+'"></label><div class="btns"><button class="btn sm" data-a="smarg">Guardar</button></div></div>';
+  o+=tarjetaCandado();
   o+='<div class="card"><h3>Respaldo</h3><div class="sub">Tus pedidos, clientes y agenda se guardan solo en este iPhone. Haz un respaldo de vez en cuando (y antes de cambiar de teléfono).</div><div class="btns"><button class="btn sm" data-a="exp">Guardar respaldo</button><label class="btn sm" style="cursor:pointer">Cargar respaldo<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>';
   o+='<div class="sub" style="text-align:center;margin-top:14px"><span class="tap" data-a="vis" style="opacity:.55;text-decoration:underline">Visitas</span> · '+S.pedidos.length+' pedidos · '+S.clientes.length+' clientes · '+S.eventos.length+' recordatorios</div>';
   abrir(o);
@@ -619,7 +637,7 @@ function bajarFotos(btn){
 }
 
 var ocultoDesde=0;
-document.addEventListener('visibilitychange',function(){if(document.hidden)ocultoDesde=Date.now();else{if(Date.now()-ocultoDesde>600000)cargarCat();sincWeb();sincDatos();render();}});
+document.addEventListener('visibilitychange',function(){if(document.hidden){ocultoDesde=Date.now();candadoSalio();}else{candadoRegresa();if(Date.now()-ocultoDesde>600000)cargarCat();sincWeb();sincDatos();render();}});
 
 /* ====== Eventos ====== */
 document.addEventListener('click',function(e){
@@ -676,6 +694,10 @@ document.addEventListener('click',function(e){
     case 'sweb':var wu=$('#a-web').value.trim();if(wu&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(wu)){toast('Ese no parece el link de la hoja');break;}S.ajustes.webUrl=wu;sincNo=false;save();if(wu){sincWeb(true);sincDatos();}else{toast('Desconectado');$('#webst').textContent=estadoWeb();}break;
     case 'smarg':S.ajustes.mPlata=num($('#a-mp').value)||1.08;S.ajustes.mOro=num($('#a-mo').value)||1.6;S.ajustes.mBroq=num($('#a-mb').value)||2;S.ajustes.pCosto=num($('#a-pc').value)||50;S.ajustes.u=Date.now();save();toast('Guardado');render();break;
     case 'exp':exportar();break;
+    case 'pin-on':pedirPin('crear');break;
+    case 'pin-cambiar':pedirPin('actual',function(){pedirPin('crear');});break;
+    case 'pin-quitar':pedirPin('actual',function(){quitarPin();});break;
+    case 'pin-no':try{localStorage.setItem(LK_VISTO,'1');}catch(e){}cerrar();break;
   }
 });
 $('#sheet').addEventListener('click',function(e){if(e.target===this)cerrar();});
@@ -690,8 +712,76 @@ document.addEventListener('input',function(e){
     R.innerHTML=out.length?'<div class="res">'+out.map(function(c){var x=IDX[c];return '<div data-a="res" data-c="'+esc(c)+'"><b>'+esc(x.v.codigo||x.p.codigo)+'</b> · '+esc(x.p.nombre)+(x.v.talla?' · talla '+esc(x.v.talla):'')+' · '+$$(precioV(x.p,x.v))+(x.p.agotado?' · <span style="color:var(--bad)">agotado</span>':'')+'</div>';}).join('')+'</div>':(catOk?'<div class="sub" style="padding:6px 2px">No encontré esa pieza. Usa “Pieza a mano”.</div>':'<div class="sub">El catálogo aún no carga.</div>');}
 });
 document.addEventListener('change',function(e){
+  if(e.target.id==='a-lt'){var cfg=leeCandado();if(cfg){cfg.min=+e.target.value;guardaCandado(cfg);toast('Guardado');}return;}
   if(e.target.id==='imp'){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.pedidos)throw 0;if(!confirm('Esto reemplaza lo que tienes ahorita con el respaldo. ¿Seguir?'))return;S=Object.assign(base(),d);S.borr=S.borr||{};var ah=Date.now();['pedidos','clientes','eventos'].forEach(function(k){(S[k]||[]).forEach(function(x){x.u=ah;});});save();cerrar();toast('Respaldo cargado');render();}catch(x){toast('Ese archivo no es un respaldo válido');}};r.readAsText(f);}
 });
+
+/* ====== Candado (PIN) ======
+   El PIN se guarda solo en este aparato, cifrado (SHA-256 con sal), nunca en la hoja ni en los respaldos. */
+var LK='dare_dueno_candado',LK_VISTO='dare_dueno_candado_visto';
+var lk={modo:'',pin:'',nuevo:'',luego:null,abierto:false};
+function leeCandado(){try{var c=JSON.parse(localStorage.getItem(LK));return c&&c.h?c:null;}catch(e){return null;}}
+function guardaCandado(c){try{localStorage.setItem(LK,JSON.stringify(c));}catch(e){toast('No se pudo guardar');}}
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+function hashPin(sal,pin){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(sal+':'+pin)).then(hex);}
+function nuevaSal(){var a=new Uint8Array(16);crypto.getRandomValues(a);return hex(a.buffer);}
+function tarjetaCandado(){
+  var c=leeCandado();
+  if(!c)return '<div class="card"><h3>Candado <small>RECOMENDADO</small></h3><div class="sub">Pide un PIN de 4 números al abrir la app, para que nadie vea tus ventas y clientes si toma tu teléfono.</div><div class="btns"><button class="btn sm pri" data-a="pin-on">Poner PIN</button></div></div>';
+  var op=[[1,'1 minuto'],[5,'5 minutos'],[15,'15 minutos'],[60,'1 hora']].map(function(x){return '<option value="'+x[0]+'"'+(c.min===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('');
+  return '<div class="card"><h3>Candado <small>ACTIVO</small></h3><div class="sub">La app pide tu PIN al abrirla y cuando regresas después de un rato.</div><label class="f"><span>Pedir PIN otra vez después de</span><select id="a-lt">'+op+'</select></label><div class="btns"><button class="btn sm" data-a="pin-cambiar">Cambiar PIN</button><button class="btn sm dan" data-a="pin-quitar">Quitar PIN</button></div></div>';
+}
+function pintaPins(){
+  $('#lmsg').textContent={entrar:'Escribe tu PIN',actual:'Escribe tu PIN actual',crear:'Crea un PIN de 4 números',confirmar:'Escríbelo otra vez'}[lk.modo]||'';
+  $('#pins').innerHTML=[0,1,2,3].map(function(i){return '<i class="'+(i<lk.pin.length?'f':'')+'"></i>';}).join('');
+  $('#lcancel').style.display=lk.modo==='entrar'?'none':'';
+  $('#lolvide').style.display=lk.modo==='entrar'||lk.modo==='actual'?'':'none';
+}
+function pedirPin(modo,luego){lk.modo=modo;lk.pin='';lk.nuevo='';lk.luego=luego||null;lk.abierto=true;$('#lerr').textContent='';$('#lock').classList.add('on');pintaPins();esperaBloqueo();}
+function cierraPin(){lk.abierto=false;lk.modo='';lk.pin='';$('#lock').classList.remove('on');}
+function bloquear(){if(leeCandado()&&!(lk.abierto&&lk.modo==='entrar'))pedirPin('entrar');}
+function quitarPin(){try{localStorage.removeItem(LK);}catch(e){}toast('PIN quitado');if($('#sheet').classList.contains('on'))hojaAjustes();}
+function sacude(msg){var p=$('#pins');$('#lerr').textContent=msg||'';p.classList.add('shake');setTimeout(function(){p.classList.remove('shake');lk.pin='';pintaPins();},380);}
+function esperaBloqueo(){
+  var c=leeCandado(),bs=document.querySelectorAll('#kp button'),falta=c&&c.hasta?c.hasta-Date.now():0;
+  [].forEach.call(bs,function(b){b.disabled=falta>0;});
+  if(falta>0){$('#lerr').textContent='Demasiados intentos. Espera '+Math.ceil(falta/1000)+' s';clearTimeout(esperaBloqueo.t);esperaBloqueo.t=setTimeout(esperaBloqueo,1000);}
+  else if(c&&c.hasta){c.hasta=0;guardaCandado(c);$('#lerr').textContent='';}
+}
+function teclaPin(k){
+  if(k==='⌫'){lk.pin=lk.pin.slice(0,-1);pintaPins();return;}
+  if(lk.pin.length>=4)return;lk.pin+=k;pintaPins();if(lk.pin.length<4)return;
+  var pin=lk.pin;
+  if(lk.modo==='crear'){
+    if(/^(\d)\1{3}$/.test(pin)||'0123456789'.indexOf(pin)>=0||'9876543210'.indexOf(pin)>=0){sacude('Ese PIN es muy fácil, usa otro');return;}
+    lk.nuevo=pin;lk.modo='confirmar';setTimeout(function(){lk.pin='';pintaPins();},150);return;}
+  if(lk.modo==='confirmar'){
+    if(pin!==lk.nuevo){lk.modo='crear';sacude('No coinciden, empieza otra vez');return;}
+    var sal=nuevaSal(),ant=leeCandado();
+    hashPin(sal,pin).then(function(h){guardaCandado({s:sal,h:h,min:ant&&ant.min||15,mal:0,hasta:0});try{localStorage.setItem(LK_VISTO,'1');}catch(e){}
+      ultimoDesbloqueo=Date.now();cierraPin();toast('PIN guardado');if($('#sheet').classList.contains('on'))hojaAjustes();});
+    return;}
+  var c=leeCandado();if(!c){cierraPin();return;}
+  hashPin(c.s,pin).then(function(h){
+    if(h===c.h){c.mal=0;c.hasta=0;guardaCandado(c);ultimoDesbloqueo=Date.now();var f=lk.luego;cierraPin();if(f)f();return;}
+    c.mal=(c.mal||0)+1;if(c.mal>=5){c.hasta=Date.now()+30000*Math.pow(2,Math.min(c.mal-5,5));}guardaCandado(c);
+    sacude(c.mal>=5?'':'PIN incorrecto');esperaBloqueo();
+  });
+}
+var ultimoDesbloqueo=0,salioA=0;
+function candadoSalio(){salioA=Date.now();}
+function candadoRegresa(){var c=leeCandado();if(c&&salioA&&Date.now()-salioA>=(c.min||15)*60000)bloquear();}
+$('#kp').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(function(k){return k?'<button type="button" data-k="'+k+'" aria-label="'+(k==='⌫'?'Borrar':k)+'">'+k+'</button>':'<span></span>';}).join('');
+$('#kp').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.disabled)teclaPin(b.getAttribute('data-k'));});
+$('#lcancel').addEventListener('click',function(){if(lk.modo!=='entrar')cierraPin();});
+$('#lolvide').addEventListener('click',function(){
+  if(!confirm('Para quitar un PIN olvidado hay que borrar los datos de este aparato. Tus pedidos regresan si los tienes en tu otro aparato o en tu hoja de Google (vuelves a pegar el link en Ajustes), o desde un respaldo. ¿Borrar los datos de este aparato?'))return;
+  if(!confirm('¿Seguro? Esto no se puede deshacer en este aparato.'))return;
+  try{localStorage.removeItem(KEY);localStorage.removeItem(LK);}catch(e){}location.reload();
+});
+if(leeCandado())pedirPin('entrar');
+else{var visto=false;try{visto=!!localStorage.getItem(LK_VISTO);}catch(e){}
+  if(!visto&&(S.pedidos.length||S.clientes.length))setTimeout(function(){abrir(hd('Protege tu app')+'<div class="card"><div class="sub" style="font-size:15px;color:var(--fg)">Ahora puedes poner un PIN de 4 números. Así, si alguien toma tu teléfono, no ve tus ventas ni tus clientes. Solo te lo pide al abrir la app y cuando regresas después de 15 minutos (eso lo puedes cambiar).</div><div class="btns"><button class="btn pri" data-a="pin-on">Poner PIN</button><button class="btn" data-a="pin-no">Ahora no</button></div><div class="sub" style="margin-top:8px">También lo encuentras en Ajustes → Candado.</div></div>');},600);}
 
 render();cargarCat();sincWeb();sincDatos();
 setInterval(function(){if(!document.hidden){sincWeb();sincDatos();}},120000);
