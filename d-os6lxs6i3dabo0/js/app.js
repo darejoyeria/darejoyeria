@@ -20,7 +20,7 @@ async function ir(k) { if (!VISTAS[k]) return; if ($('#hoja').classList.contains
 ACC.ir = (t, id) => ir(id);
 ACC.cerrar = () => pideCerrar();
 ACC.menu = () => abrir(hd('Más') + '<div class="cuerpo menu">' + Object.keys(VISTAS).filter(k => !ABAJO.includes(k)).map(k => '<button type="button" data-a="ir" data-id="' + k + '">' + ico(k) + '<b>' + VISTAS[k][0] + '</b></button>').join('') + '<span data-estado class="estado"></span></div>') || pintaEstado();
-ACC.nuevo = () => abrir(hd('Registrar') + '<div class="cuerpo menu">' + [['nuevo-pedido', 'pedidos', 'Pedido', 'Con anticipo o por entregar'], ['nueva-venta', 'ok', 'Venta', 'Ya entregada y cobrada'], ['nuevo-pago', 'pago', 'Pago', 'De un cliente que debe'], ['nuevo-gasto', 'finanzas', 'Gasto', 'Publicidad, empaques, envíos'], ['nuevo-cliente', 'clientes', 'Cliente', ''], ['nuevo-evento', 'agenda', 'Recordatorio o cita', '']].map(x => '<button type="button" data-a="' + x[0] + '">' + ico(x[1]) + '<span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>').join('') + '</div>');
+ACC.nuevo = () => abrir(hd('Registrar') + '<div class="cuerpo menu">' + [['nuevo-pedido', 'pedidos', 'Pedido', 'Con anticipo o por entregar'], ['nueva-venta', 'ok', 'Venta', 'Ya entregada y cobrada'], ['nuevo-pago', 'pago', 'Pago', 'De un cliente que debe'], ['nuevo-gasto', 'finanzas', 'Gasto', 'Publicidad, empaques, envíos'], ['nuevo-cliente', 'clientes', 'Cliente', ''], ['nuevo-evento', 'agenda', 'Recordatorio o cita', 'De la joyería'], ['nuevo-personal', 'agenda', 'Pendiente personal', 'Tus cosas del día a día']].map(x => '<button type="button" data-a="' + x[0] + '">' + ico(x[1]) + '<span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>').join('') + '</div>');
 
 /* ───── Buscador global ───── */
 ACC.buscar = () => { abrir(hd('Buscar') + '<div class="cuerpo"><input type="search" id="bus" placeholder="Cliente, teléfono, código, pieza o nota" aria-label="Buscar en toda la app" autocomplete="off"><div id="bus-r"><p class="gris">Busca en pedidos, clientes, productos, agenda y gastos.</p></div></div>'); $('#bus').focus(); };
@@ -59,7 +59,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
-  if (t.id === 'p-etapa') ponEtapa(d.id, t.value); else if (t.id === 'cli-o') { cliF.o = t.value; render(); } else if (t.id === 'cat-tipo') { catF.tipo = t.value; catF.n = 40; render(); }
+  if (t.id === 'p-etapa') ponEtapa(d.id, t.value); else if (t.id === 'e-k') { const per = t.value === 'personal'; $('#e-cli').hidden = t.value !== 'compromiso'; $('#e-t').placeholder = per ? 'Ej. Cita con el dentista' : 'Ej. Revisar piezas nuevas'; } else if (t.id === 'e-h' || t.id === 'e-z') $('#e-hn').textContent = notaHoras($('#e-h').value, $('#e-z').value); else if (t.id === 'cli-o') { cliF.o = t.value; render(); } else if (t.id === 'cat-tipo') { catF.tipo = t.value; catF.n = 40; render(); }
   else if (t.id === 'fin-a' || t.id === 'fin-b') { if (t.value) { finF[t.id === 'fin-a' ? 'a' : 'b'] = t.value; render(); } } else if (t.id === 'g-c') $('#g-nota').hidden = t.value !== 'proveedor';
   else if (t.id === 'a-lt') { const c = leeCandado(); if (c) { c.min = +t.value; guardaCandado(c); toast('Guardado'); } }
   else if (t.id === 'imp') { const f = t.files[0]; t.value = ''; if (f) importa(f); }

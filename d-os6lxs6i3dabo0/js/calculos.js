@@ -166,18 +166,23 @@ function listaClientes() {
 const clienteDe = n => listaClientes().find(x => llaveCli(x.nombre) === llaveCli(n));
 
 /* ───── Agenda ───── */
-const TIPOS_AG = { e: 'Entrega', a: 'Apartado cumple un mes', c: 'Compromiso con cliente', r: 'Recordatorio' };
+const TIPOS_AG = { e: 'Entrega', a: 'Apartado cumple un mes', c: 'Compromiso con cliente', r: 'Recordatorio', p: 'Personal' };
 function cosasDe(d) {
   const L = [];
   S.pedidos.forEach(p => {
-    if (activo(p) && p.entrega.fecha === d) L.push({ k: 'e', h: p.entrega.hora || '', t: p.cliente || 'Cliente', m: [resumenItems(p), (p.entrega.tipo === 'punto' ? 'Punto medio' : 'Domicilio') + (p.entrega.lugar ? ', ' + p.entrega.lugar : '')].join('. '), cobrar: saldoP(p), a: 'ver-pedido', id: p.id });
+    if (activo(p) && p.entrega.fecha === d) L.push({ k: 'e', oc: true, h: p.entrega.hora || '', t: p.cliente || 'Cliente', m: [resumenItems(p), (p.entrega.tipo === 'punto' ? 'Punto medio' : 'Domicilio') + (p.entrega.lugar ? ', ' + p.entrega.lugar : '')].join('. '), cobrar: saldoP(p), a: 'ver-pedido', id: p.id });
     if (activo(p) && vence(p) === d) L.push({ k: 'a', h: '', t: p.cliente || 'Cliente', m: 'Se cumple el mes del apartado. Si no liquida, se cobra al precio actual', cobrar: saldoP(p), a: 'ver-pedido', id: p.id });
   });
-  S.eventos.forEach(e => { if (e.fecha === d) L.push({ k: e.tipo === 'compromiso' ? 'c' : 'r', h: e.hora || '', t: e.titulo, m: [e.cliente, e.nota].filter(Boolean).join('. '), a: 'ver-evento', id: e.id, hecho: e.hecho }); });
+  S.eventos.forEach(e => { if (e.fecha === d) L.push({ k: { compromiso: 'c', personal: 'p' }[e.tipo] || 'r', oc: !e.noOcupa && !e.hecho, h: e.hora || '', hf: e.hora && e.fin || '', t: e.titulo, m: [e.cliente, e.nota].filter(Boolean).join('. '), a: 'ver-evento', id: e.id, hecho: e.hecho }); });
   S.clientes.forEach(c => { if (c.seg === d) L.push({ k: 'c', h: '', t: 'Dar seguimiento a ' + c.nombre, m: c.segNota || '', a: 'ver-cliente', id: c.nombre }); });
   return L.sort((x, y) => (x.h || '99').localeCompare(y.h || '99'));
 }
 function proximas(dias) { const L = []; for (let i = 0; i <= dias; i++) { const f = addD(hoy(), i); cosasDe(f).forEach(c => { if (!c.hecho) L.push(Object.assign(c, { f })); }); } return L; }
+/* Día libre: sin entregas, compromisos, recordatorios ni pendientes personales por hacer.
+   Los vencimientos de apartado y los seguimientos se muestran, pero no ocupan el día;
+   tampoco lo que se marcó hecho o con "no me ocupa el día" (e.noOcupa). */
+const diaLibre = d => !cosasDe(d).some(c => c.oc);
+function diasLibres(dias) { const L = []; for (let i = 0; i < dias; i++) { const f = addD(hoy(), i); if (diaLibre(f)) L.push(f); } return L; }
 const entregasPend = () => S.pedidos.filter(p => activo(p) && p.entrega.fecha).sort((a, b) => (a.entrega.fecha + (a.entrega.hora || '99')).localeCompare(b.entrega.fecha + (b.entrega.hora || '99')));
 
 /* ───── Alertas: cada una sale de un dato real y lleva a donde se resuelve ───── */

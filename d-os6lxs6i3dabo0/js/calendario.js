@@ -9,6 +9,7 @@ function icsArma(x){
   var f=x.fecha.replace(/-/g,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dare Joyeria//Dare Dueno//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
     'UID:'+x.uid,'DTSTAMP:'+icsUTC(new Date()),'SEQUENCE:'+Math.floor((x.u||Date.now())/1000),'LAST-MODIFIED:'+icsUTC(new Date(x.u||Date.now()))];
   if(x.hora){var a=x.hora.split(':'),ini=pd(x.fecha);ini.setHours(+a[0],+a[1]||0,0,0);var fin=new Date(ini.getTime()+3600000);
+    if(x.fin){var z=x.fin.split(':');fin=pd(x.fin<=x.hora?addD(x.fecha,1):x.fecha);fin.setHours(+z[0],+z[1]||0,0,0);} // si termina antes de lo que empieza, es al día siguiente
     var loc=function(d){return ymd(d).replace(/-/g,'')+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';};
     L.push('DTSTART:'+loc(ini),'DTEND:'+loc(fin));}
   else{L.push('DTSTART;VALUE=DATE:'+f,'DTEND;VALUE=DATE:'+addD(x.fecha,1).replace(/-/g,''));}
@@ -23,7 +24,7 @@ function icsPedido(d){
   var desc=[pz?'Piezas:\n'+pz:'',d.entrega.tipo==='punto'?'Punto medio':'A domicilio',d.notas?'Notas: '+d.notas:''].filter(Boolean).join('\n\n');
   return icsArma({uid:'entrega-'+d.id+'@darejoyeria.com',u:d.u,fecha:d.entrega.fecha,hora:d.entrega.hora,titulo:'Entrega: '+(d.cliente||'cliente'),lugar:d.entrega.lugar,desc:desc});
 }
-function icsEvento(e){return icsArma({uid:'rec-'+e.id+'@darejoyeria.com',u:e.u,fecha:e.fecha,hora:e.hora,titulo:e.titulo,desc:e.nota});}
+function icsEvento(e){return icsArma({uid:'rec-'+e.id+'@darejoyeria.com',u:e.u,fecha:e.fecha,hora:e.hora,fin:e.fin,titulo:e.titulo,desc:e.nota});}
 function icsAbre(txt, nombre) {
   if (DEMO) return icsComparte(txt, nombre);
   try { window.location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt); } catch (e) { icsComparte(txt, nombre); }
