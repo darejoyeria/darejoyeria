@@ -2,7 +2,7 @@
   // El secreto PIMIENTA no va aquí: se crea con  wrangler secret put PIMIENTA
   "name": "dare-partners",
   "main": "src/worker.js",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-08-01",
   "workers_dev": false,
   "routes": [{ "pattern": "darejoyeria.com/partners-api/*", "zone_name": "darejoyeria.com" }],
   "vars": { "SITIO": "https://darejoyeria.com/", "ORIGENES": "https://darejoyeria.com" },

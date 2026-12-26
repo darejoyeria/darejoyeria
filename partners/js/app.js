@@ -39,7 +39,7 @@ function pinta() {
 function cadena() {
   const m = D.mes, i = D.niveles.findIndex(n => n.k === m.nivel.k), ini = i ? centavos(m.nivel.desde) : 0, fin = m.siguiente ? centavos(m.siguiente.desde) : 0, p = m.siguiente ? Math.max(0, Math.min(1, (m.facturacion - ini) / (fin - ini))) : 1, N = 15, ll = p * N;
   let o = ''; for (let k = 0; k < N; k++) { const x = 12 + k * 20, plano = k % 2, on = ll >= k + 1 ? 1 : ll > k ? .35 + .4 * (ll - k) : 0; o += (plano ? '<rect x="' + (x - 7) + '" y="12.500" width="24" height="5" rx="2.500"' : '<rect x="' + (x - 8) + '" y="6" width="26" height="18" rx="9"') + ' class="' + (on ? 'on' : '') + '"' + (on && on < 1 ? ' style="opacity:' + on.toFixed(2) + '"' : '') + '/>'; }
-  return '<svg class="cadena" viewBox="0 0 304 30" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p * 100) + '" aria-label="Avance al siguiente nivel">' + o + '</svg><div class="puntas"><span>' + esc(m.nivel.nombre) + '</span><span>' + (m.siguiente ? esc(m.siguiente.nombre) + ', ' + num(fin) : 'Nivel más alto') + '</span></div>';
+  return '<svg class="cadena" viewBox="1 0 312 30" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p * 100) + '" aria-label="Avance al siguiente nivel">' + o + '</svg><div class="puntas"><span>' + esc(m.nivel.nombre) + '</span><span>' + (m.siguiente ? esc(m.siguiente.nombre) + ', ' + num(fin) : 'Nivel más alto') + '</span></div>';
 }
 
 const V = {};

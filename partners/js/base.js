@@ -13,7 +13,7 @@ export const nomMes = m => MES[+m.slice(5, 7) - 1] + (m.slice(0, 4) === String(n
 export const may = s => s.charAt(0).toUpperCase() + s.slice(1);
 export const fecha = x => { const d = typeof x === 'number' ? new Date(x) : new Date(x + 'T12:00:00'); return d.getDate() + ' ' + MES[d.getMonth()].slice(0, 3) + (d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear()); };
 export const hora = h => { const [a, b] = h.split(':'); return (a % 12 || 12) + ':' + b + (a < 12 ? ' am' : ' pm'); };
-export const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+export const plural = (n, a, b) => n.toLocaleString('es-MX') + ' ' + (n === 1 ? a : b);
 export const sinAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const coincide = (t, q) => { const h = sinAcento(t); return sinAcento(q).trim().split(/\s+/).every(w => h.includes(w)); };
 export const wa = (tel, txt) => 'https://wa.me/' + (tel ? '52' + tel : '') + (txt ? '?text=' + encodeURIComponent(txt) : '');
