@@ -6,6 +6,6 @@
   "workers_dev": false,
   "routes": [{ "pattern": "darejoyeria.com/partners-api/*", "zone_name": "darejoyeria.com" }],
   "vars": { "SITIO": "https://darejoyeria.com/", "ORIGENES": "https://darejoyeria.com" },
-  "d1_databases": [{ "binding": "DB", "database_name": "dare-partners", "database_id": "PENDIENTE" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "dare-partners", "database_id": "89fea7bc-215b-455f-bfff-be4af58765ca" }],
   "observability": { "enabled": true }
 }
