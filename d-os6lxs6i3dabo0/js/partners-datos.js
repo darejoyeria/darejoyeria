@@ -77,9 +77,16 @@ async function paSinc(manual) {
 /* La llama save(): cada cambio en un pedido ligado llega a Partners unos segundos después */
 function pidePartners() { if (!paActivo()) return; clearTimeout(PA.t); PA.t = setTimeout(paSinc, 2000); }
 
+/* Pedido de la página que llegó por el enlace de un Partner. No cuenta para nadie hasta que el dueño lo confirme */
+const partnerRef = p => PA.d && PA.d.partners.find(x => x.codigo === p.ref);
+const nomRef = p => { const q = partnerRef(p); return q ? q.nombre : p.ref; };
+const refPorConfirmar = p => !!p.ref && !p.socio && !p.refNo && p.estado !== 'cancelado';
+
 /* Avisos para Inicio */
 function alertasPartners(pon) {
   if (!PA.d) return; const V = PA.d.ventas, n = V.filter(v => v.estado === 'pendiente').length, r = V.filter(v => v.retenida && v.estado !== 'cancelada').length;
+  const W = S.pedidos.filter(p => refPorConfirmar(p) && !p.nuevo && partnerRef(p));
+  if (W.length) pon(2, plural(W.length, 'pedido llegó', 'pedidos llegaron') + ' por el enlace de un Partner', 'Confirma de quién es la venta', 'ver-pedido', W[0].id);
   if (n) pon(2, plural(n, 'venta', 'ventas') + ' de Partners por revisar', 'Apruébalas para que se vuelvan pedido', 'pa-ver', 'ventas');
   if (r) pon(2, plural(r, 'venta cobrada', 'ventas cobradas') + ' con descuento sin autorizar', 'La comisión está detenida hasta que decidas', 'pa-ver', 'ventas');
   PA.d.porCerrar.forEach(m => pon(3, 'Falta aprobar el corte de ' + nomMes(m), 'Tus Partners esperan su comisión', 'pa-ver', 'comisiones'));

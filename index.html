@@ -753,6 +753,7 @@ html.en-inicio .foot { margin-top: 0; }
 @media (min-width: 1100px) { .promo-rail { grid-auto-columns: calc((100% - 56px) / 5); } }
 @media (max-width: 759px) { .promo-rail { grid-auto-columns: 42%; margin-right: calc(var(--gut-r) * -1); padding-right: var(--gut-r); } }
 .promo-demo + .more { margin-left: 24px; }
+.socio { margin: 0; padding: 9px var(--gut); background: var(--noir); color: var(--gold-hi); font-size: 14px; text-align: center; border-bottom: 1px solid rgba(220, 199, 163, 0.14); }
 .banner { margin: 0; padding: 10px var(--gut); background: var(--beige); color: var(--ink); font-size: 13px; text-align: center; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -795,6 +796,8 @@ html.en-inicio .foot { margin-top: 0; }
 
 <div class="banner" id="banner" hidden>Vista previa con piezas de ejemplo. Las piezas reales del catálogo se cargan aquí.</div>
 
+<p class="socio" id="socio" role="status" hidden></p>
+
 <main class="wrap" id="view"></main>
 <a id="cart-fab" class="cart-fab" href="#carrito" hidden aria-label="Ver mi pedido"><span class="cnt" id="cart-cnt">0</span></a>
 <p id="nota-oro" class="nota-oro" hidden>Los precios están sujetos a las cotizaciones diarias del oro.</p>
@@ -821,7 +824,7 @@ html.en-inicio .foot { margin-top: 0; }
       <h3>Pedidos</h3>
       <ul>
         <li><a href="#carrito">Mi pedido</a></li>
-        <li><a class="wa-general" href="#" target="_blank" rel="noopener">WhatsApp 614 354 3608</a></li>
+        <li><a class="wa-general" id="wa-pie" href="#" target="_blank" rel="noopener">WhatsApp 614 354 3608</a></li>
         <li><a href="#buscar">Buscar por código</a></li>
       </ul>
     </div>
@@ -876,6 +879,36 @@ html.en-inicio .foot { margin-top: 0; }
     if (text != null) e.textContent = text;
     return e;
   }
+  // ---------- Enlace de un colaborador: darejoyeria.com/?p=DARE001-xxxx ----------
+  // Sin ese enlace nada de esto se activa y todo llega a DARÉ, como siempre. El número lo da el servidor, nunca la dirección.
+  // Se recuerda 30 días en este teléfono; ?p=0 lo olvida. Si la cuenta ya no está activa, la página vuelve a DARÉ.
+  var WA_DARE = WA, SOCIO_API = '/partners-api/publico/enlace?c=', socio = null;
+  function guardaSocio() { try { if (socio) localStorage.setItem('dare_socio', JSON.stringify(socio)); else localStorage.removeItem('dare_socio'); } catch (e) {} }
+  function conNumero(href) { return href.replace(/^https:\/\/wa\.me\/\d+\?text=/, 'https://wa.me/' + WA + '?text='); }
+  function aplicaSocio() {
+    var tel = socio && /^\d{10}$/.test(socio.t || '') ? socio.t : '';
+    WA = tel ? '52' + tel : WA_DARE;
+    window.dareSocio = socio ? { codigo: socio.c.split('-')[0], nombre: tel ? socio.n : '', href: conNumero } : null;
+    Array.prototype.forEach.call(document.querySelectorAll('a[href^="https://wa.me/"]'), function (a) { a.href = conNumero(a.href); });
+    var b = document.getElementById('socio'), pie = document.getElementById('wa-pie');
+    b.hidden = !tel; pie.textContent = tel ? 'WhatsApp de ' + socio.n : 'WhatsApp 614 354 3608';
+    b.textContent = tel ? 'Te atiende ' + socio.n + ', de DARÉ Joyería' : '';
+  }
+  function iniciaSocio() {
+    var q = /[?&]p=([^&#]*)/.exec(location.search), c = q && /^dare\d{3,6}-[a-z0-9]{4}$/i.test(q[1]) ? q[1].split('-')[0].toUpperCase() + '-' + q[1].split('-')[1].toLowerCase() : '';
+    try { socio = JSON.parse(localStorage.getItem('dare_socio')); } catch (e) {}
+    if (!socio || typeof socio.c !== 'string' || !(Date.now() - socio.f < 30 * 864e5)) socio = null;
+    if (q && q[1] === '0') socio = null;
+    if (c) { if (!socio || socio.c !== c) socio = { c: c }; socio.f = Date.now(); }
+    guardaSocio();
+    if (!socio) return;
+    aplicaSocio();
+    fetch(SOCIO_API + encodeURIComponent(socio.c), { cache: 'no-store', credentials: 'omit' }).then(function (r) {
+      if (r.status === 404) { socio = null; guardaSocio(); aplicaSocio(); return; }
+      if (!r.ok) return;
+      return r.json().then(function (d) { socio.n = String(d.nombre || '').slice(0, 40); socio.t = String(d.tel || ''); guardaSocio(); aplicaSocio(); });
+    }).catch(function () {}); // sin respuesta: se queda lo último que se supo, y el pedido lleva el código para que DARÉ lo confirme
+  }
   function waUrl(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
   function dinero(n) { return '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
   function textoPieza(p) {
@@ -886,6 +919,7 @@ html.en-inicio .foot { margin-top: 0; }
   Array.prototype.forEach.call(document.querySelectorAll('.wa-general'), function (a) {
     a.href = waUrl('Hola, vi el catálogo de Daré Joyería y quiero más información.');
   });
+  iniciaSocio();
   var ICO = {
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.1 11.1a1.6 1.6 0 0 1-1.6 1.4H7.7a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M12 11.5v5M9.5 14h5"/></svg>',
@@ -2258,7 +2292,7 @@ html.en-inicio .foot { margin-top: 0; }
         '<p>Para atender tu pedido: confirmar disponibilidad, talla y total; coordinar el pago y la entrega; darte seguimiento en cambios o garantías; y llevar el registro de nuestros pedidos y ventas. Estas finalidades son necesarias para atender tu compra.</p>' +
         '<p>No usamos tus datos para publicidad ni los vendemos.</p>' +
         '<h2>¿Con quién se comparten?</h2>' +
-        '<p>No compartimos tus datos con terceros para sus propios fines. Para poder atenderte nos apoyamos en servicios que los tratan por nuestra cuenta: Google (registro de pedidos), WhatsApp (mensajería) y, en su caso, la paquetería que entrega tu pedido. También podríamos entregarlos a una autoridad si la ley lo exige.</p>' +
+        '<p>Si haces tu pedido desde el enlace de un colaborador de DARÉ, esa persona te atiende y ve los datos de ese pedido. No compartimos tus datos con terceros para sus propios fines. Para poder atenderte nos apoyamos en servicios que los tratan por nuestra cuenta: Google (registro de pedidos), WhatsApp (mensajería) y, en su caso, la paquetería que entrega tu pedido. También podríamos entregarlos a una autoridad si la ley lo exige.</p>' +
         '<h2>Lo que se guarda en tu dispositivo</h2>' +
         '<p>La página guarda en tu propio teléfono o computadora tu pedido en curso y, si los escribiste, tu nombre y WhatsApp, para que no tengas que escribirlos otra vez. También cuenta las visitas diarias con un número anónimo que no te identifica. Puedes borrar esta información limpiando los datos del sitio en tu navegador.</p>' +
         '<h2>Tus derechos (ARCO)</h2>' +
@@ -2897,10 +2931,11 @@ html.en-inicio .foot { margin-top: 0; }
       '<label>Tu nombre<input name="n" autocomplete="name" required maxlength="60" placeholder="Nombre y apellido"></label>' +
       '<label>Tu WhatsApp (opcional)<input name="t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10 dígitos"></label>' +
       '<label class="rp-hp" aria-hidden="true">Sitio web<input name="w" tabindex="-1" autocomplete="off"></label>' +
-      '<p class="rp-legal">Al continuar aceptas nuestro <a href="#privacidad">aviso de privacidad</a>.</p>' +
+      '<p class="rp-legal"><span></span>Al continuar aceptas nuestro <a href="#privacidad">aviso de privacidad</a>.</p>' +
       '<div class="rp-bt"><button type="button" class="no">Cancelar</button><button type="submit" class="go">Continuar a WhatsApp</button></div></form>';
     document.body.appendChild(ov);
     var f = ov.querySelector('form'), abiertoEn = Date.now();
+    if (window.dareSocio && window.dareSocio.nombre) f.querySelector('.rp-legal span').textContent = 'Tu mensaje le llega a ' + window.dareSocio.nombre + ', que colabora con DARÉ Joyería. ';
     f.n.value = guardado('dare_nombre'); f.t.value = guardado('dare_tel');
     setTimeout(function () { (f.n.value ? f.querySelector('.go') : f.n).focus(); }, 50);
     function cierra() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
@@ -2914,9 +2949,11 @@ html.en-inicio .foot { margin-top: 0; }
       if (t && dig.length !== 10) { f.t.focus(); f.t.setCustomValidity('Escribe tu WhatsApp a 10 dígitos, o déjalo vacío'); f.t.reportValidity(); f.t.setCustomValidity(''); return; }
       guarda('dare_nombre', n); guarda('dare_tel', t);
       var tot = 0; (datos.items || []).forEach(function (i) { if (i.pr != null) tot += i.pr * (i.q || 1); });
-      enviar({ nombre: n, tel: t, items: datos.items || [], total: tot, w: f.w.value, ms: Date.now() - abiertoEn });
+      var reg = { nombre: n, tel: t, items: datos.items || [], total: tot, w: f.w.value, ms: Date.now() - abiertoEn };
+      if (window.dareSocio) reg.ref = window.dareSocio.codigo; // solo si llegó por el enlace de un colaborador
+      enviar(reg);
       cierra();
-      abrir(href, nueva);
+      abrir(window.dareSocio ? window.dareSocio.href(href) : href, nueva);
     });
   }, true);
 })();

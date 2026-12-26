@@ -14,14 +14,17 @@ Tres piezas:
 - Un corte aprobado no se cambia: lo impiden disparadores en la base. Una devolución posterior crea un ajuste en el mes abierto.
 - El dinero se guarda en centavos enteros.
 - Si cambia `claseDe` en `reglas.js`, cambiar igual `claseItem` en `partners-datos.js`. Si cambia la promoción de quincena en la página, cambiar `aplicaPromo`.
-- Ninguna clave va en el repositorio. `PIMIENTA` es un secreto del Worker; perderla obliga a restablecer todas las contraseñas.
+- Enlace del Partner: `darejoyeria.com/?p=DARE001-xxxx`. La terminación sale de `PIMIENTA` y el teléfono lo da `publico/enlace`, nunca la dirección. Cuenta suspendida o enlace malo: la página vuelve a DARÉ y no marca el pedido. Sin enlace, la página no hace nada distinto.
+- El pedido de la página lleva `ref` (el código), pasa por la hoja (columna Partner, Apps Script v3) y llega a Daré Dueño como `pedido.ref`. No cuenta para nadie hasta que el dueño confirma (`venta-asignar` o `venta-vincular`).
+- Ninguna clave va en el repositorio. `PIMIENTA` es un secreto del Worker; perderla obliga a restablecer todas las contraseñas y cambia todos los enlaces de los Partners.
 
 ## Pruebas
 
     node --no-warnings partners-servidor/pruebas/t-servidor.mjs
     NODE_MODULES=<carpeta con miniflare y esbuild> PLAYWRIGHT=<carpeta con playwright> node partners-servidor/pruebas/t-navegador.mjs
+    NODE_MODULES=… PLAYWRIGHT=… HOJA=<carpeta dare-dueno-v2> node partners-servidor/pruebas/t-enlace.mjs
 
-La segunda levanta el sitio y el servidor en local; nada sale a internet.
+Las dos últimas levantan el sitio y el servidor en local; nada sale a internet.
 
 ## Publicar
 
@@ -30,8 +33,9 @@ La segunda levanta el sitio y el servidor en local; nada sale a internet.
 3. `wrangler d1 execute dare-partners --remote --file esquema.sql`
 4. `wrangler secret put PIMIENTA` con 32 bytes al azar (`openssl rand -hex 32`). No guardarlo en archivos.
 5. `wrangler deploy`. Comprobar que `https://darejoyeria.com/partners-api/dueno/tablero` responde 401 y que la página principal sigue igual.
-6. Juntar la rama en `main`. Los colaboradores no pueden entrar hasta que el dueño les cree cuenta.
-7. `node herramientas/enlace-dueno.mjs`: ejecutar el SQL en la base y darle el enlace solo al dueño. Sirve una vez, 72 horas.
+6. El dueño pega el Apps Script v3 (con columna Partner). Sin él todo funciona, pero los pedidos de la página llegan sin marca y se asignan a mano.
+7. Juntar la rama en `main`. Los colaboradores no pueden entrar hasta que el dueño les cree cuenta.
+8. `node herramientas/enlace-dueno.mjs`: ejecutar el SQL en la base y darle el enlace solo al dueño. Sirve una vez, 72 horas.
 
 ## Regresar
 

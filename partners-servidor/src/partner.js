@@ -1,6 +1,7 @@
 /* Lo que puede hacer un partner. Cada consulta lleva su propio id, tomado de la sesión y nunca de lo que mande el teléfono. */
 import { q, uno, todos, js, falla, texto, entero, unoDe, idOk, nuevoId, anotar } from './base.js';
 import { limite } from './acceso.js';
+import { urlEnlace } from './enlace.js';
 import { config, periodoAbierto, resumenMes } from './comisiones.js';
 import { CANALES, SEGUIMIENTO, CLASES, claseDe, centavos, suma, tel10, clabeOk, ultimoDia } from '../../partners/js/reglas.js';
 
@@ -21,7 +22,7 @@ export async function tablero(env, r, yo) {
   for (const x of sinCorte) { const m = await resumenMes(env, id, x.periodo, general); enCorte.push({ periodo: x.periodo, facturacion: m.facturacion, nivel: m.nivel.nombre, pct: m.pct, total: m.total }); }
   const p = yo.partner;
   return {
-    perfil: { nombre: p.nombre, codigo: p.codigo, usuario: usr.usuario, tel: p.tel, correo: p.correo, ciudad: p.ciudad, banco: p.banco, titular: p.titular, clabe: p.clabe ? '•••• ' + p.clabe.slice(-4) : '' },
+    perfil: { nombre: p.nombre, codigo: p.codigo, usuario: usr.usuario, tel: p.tel, correo: p.correo, ciudad: p.ciudad, banco: p.banco, titular: p.titular, clabe: p.clabe ? '•••• ' + p.clabe.slice(-4) : '', enlace: await urlEnlace(env, p.codigo) },
     mes: { periodo, facturacion: mes.facturacion, pedidos: mes.pedidos, nivel: mes.nivel, siguiente: mes.siguiente, falta: mes.falta, pct: mes.pct, comision: mes.comision, ajustes: mes.ajustes, saldo_ant: mes.saldo_ant, total: mes.total, cierra: ultimoDia(periodo), hora: general.hora_corte },
     niveles: mes.niveles, topes: general.topes, clases: general.clases, enCorte,
     ventas: V.map(v => Object.assign(v, { items: I.filter(i => i.venta_id === v.id).map(({ venta_id, ...i }) => i) })), prospectos: P, cortes: L, transferencias: T, ajustes: A

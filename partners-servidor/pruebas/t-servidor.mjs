@@ -158,6 +158,20 @@ T('Un material no autorizado no se puede vender', (await venta(A, { items: [{ co
 ahora = Date.parse('2027-02-15T18:00:00Z'); const promo = (await env.catalogo(ahora)).find(p => p.promo && !p.tallas && p.material === 'Plata'); if (promo) { await venta(A, { items: [{ codigo: promo.codigo, cantidad: 1 }] }); T('En día de promoción toma el precio con 20% menos', (await A.lee('tablero')).ventas[0].autorizado === centavos(promo.precio) && promo.precio < cat.find(p => p.codigo === promo.codigo).precio); }
 T('El respaldo no lleva contraseñas ni sesiones', !/"(hash|sal)"/.test(JSON.stringify(await D.lee('respaldo'))));
 
+console.log('\n— Enlace propio —');
+const pub = (c, ip) => atiende(env, { metodo: 'GET', ruta: RAIZ + 'publico/enlace', q: c === undefined ? {} : { c }, cuerpo: '', galletas: {}, ip: ip || '10.9.0.1', origen: '', tipo: '', ahora });
+await A.manda('perfil', { tel: '614 000 0081', correo: '', ciudad: '', banco: '', titular: '', clabe: '' });
+const pfA = (await A.lee('tablero')).perfil, cA = pfA.enlace.split('?p=')[1], cB = (await B.lee('tablero')).perfil.enlace.split('?p=')[1]; let e1 = await pub(cA);
+T('Cada partner tiene su enlace a la página, con terminación propia', /^https:\/\/darejoyeria\.com\/\?p=DARE001-[a-z0-9]{4}$/.test(pfA.enlace) && cA.slice(-4) !== cB.slice(-4), [cA, cB]);
+T('El enlace da SOLO nombre, código y el WhatsApp que registró', e1.estado === 200 && JSON.stringify(e1.cuerpo) === JSON.stringify({ codigo: 'DARE001', nombre: 'Andrea', tel: '6140000081' }) && !e1.galleta, e1);
+T('Funciona aunque lo escriban en mayúsculas', (await pub(cA.toUpperCase())).estado === 200);
+T('Con la terminación de otro, inventada o sin ella, no da nada', (await Promise.all(['DARE001-' + cB.slice(-4), 'DARE001', 'DARE001-aaaa', 'DARE999-aaaa', "x' OR 1=1", '', undefined].map(c => pub(c)))).every(x => x.estado === 404 && !x.cuerpo.tel));
+await A.manda('perfil', { tel: '6140000099', correo: '', ciudad: '', banco: '', titular: '', clabe: '' }); T('Si cambia su número, el mismo enlace da el nuevo', (await pub(cA)).cuerpo.tel === '6140000099');
+await D.manda('partner-estado', { id: B.id, activo: false }); T('Suspendido: su enlace deja de dar su número', (await pub(cB)).estado === 404); await D.manda('partner-estado', { id: B.id, activo: true }); T('Reactivado: vuelve a servir el mismo', (await pub(cB)).estado === 200);
+let fr; for (let i = 0; i < 31; i++) fr = await pub('DARE001-zz' + (i % 8 + 2) + 'z', '10.9.0.2'); T('Probar enlaces al azar se frena, y los buenos siguen abriendo', fr.estado === 429 && (await pub(cA, '10.9.0.2')).estado === 200, fr);
+T('La puerta pública solo lee: no acepta POST ni otras rutas', (await atiende(env, { metodo: 'POST', ruta: RAIZ + 'publico/enlace', q: { c: cA }, cuerpo: '{}', galletas: {}, ip: '1', origen: O, tipo: 'application/json', ahora })).estado === 404 && (await atiende(env, { metodo: 'GET', ruta: RAIZ + 'publico/tablero', q: {}, cuerpo: '', galletas: {}, ip: '1', origen: O, tipo: '', ahora })).estado === 404);
+await B.manda('entrar', { usuario: 'beto', llave: llave('beto') });
+
 console.log('\n— Cuentas —');
 T('Suspender cierra la sesión al instante', (await D.manda('partner-estado', { id: B.id, activo: false })).ok && (await B.lee('tablero')).e === 401); T('Suspendido no puede entrar', (await B.manda('entrar', { usuario: 'beto', llave: llave('beto') })).e === 403);
 await D.manda('partner-estado', { id: B.id, activo: true }); T('Reactivado vuelve a entrar con su contraseña e historial', (await B.manda('entrar', { usuario: 'beto', llave: llave('beto') })).ok && (await B.lee('tablero')).cortes.length === 1);

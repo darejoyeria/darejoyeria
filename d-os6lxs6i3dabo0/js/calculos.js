@@ -190,7 +190,7 @@ function alertas() {
   const A = [], v = S.ajustes.avisos, h = hoy(), pon = (n, t, m, a, id) => A.push({ n, t, m, a, id });
   S.pedidos.filter(activo).forEach(p => {
     const nom = p.cliente || 'Sin nombre', f = p.entrega.fecha, ve = vence(p), et = etapa(p);
-    if (v.web && p.nuevo) pon(2, 'Pedido nuevo de ' + nom, resumenItems(p) + ', ' + $$(totalP(p)), 'ver-pedido', p.id);
+    if (v.web && p.nuevo) pon(2, 'Pedido nuevo de ' + nom, resumenItems(p) + ', ' + $$(totalP(p)) + (p.ref && typeof nomRef === 'function' ? '. Llegó por el enlace de ' + nomRef(p) : ''), 'ver-pedido', p.id);
     if (v.entregas && f) { const n = diff(h, f); if (n < 0) pon(3, 'Entrega atrasada: ' + nom, 'Era ' + fLarga(f), 'ver-pedido', p.id); else if (n <= v.diasEntrega && !['recibido', 'listo'].includes(et)) pon(2, 'Se entrega ' + fCorta(f).toLowerCase() + ' y no está lista: ' + nom, 'Estado: ' + nomEtapa(et), 'ver-pedido', p.id); }
     if (v.apartados && ve) { const n = diff(h, ve); if (n < 0) pon(3, 'Apartado vencido: ' + nom, 'Cumplió el mes hace ' + plural(-n, 'día', 'días') + '. Debe ' + $$(saldoP(p)), 'ver-pedido', p.id); else if (n <= v.diasApartado) pon(1, 'Apartado por vencer: ' + nom, (n ? 'En ' + plural(n, 'día', 'días') : 'Hoy') + '. Debe ' + $$(saldoP(p)), 'ver-pedido', p.id); }
     if (v.proveedor && !['recibido', 'listo'].includes(et)) p.items.forEach(i => { if (dispDe(i.codigo).k === 'agotado' || dispDe(i.codigo).k === 'no') pon(3, 'Pieza no disponible: ' + i.codigo, 'La pidió ' + nom + ' y el proveedor no la tiene', 'ver-pedido', p.id); });

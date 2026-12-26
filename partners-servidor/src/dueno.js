@@ -1,6 +1,7 @@
 /* Lo que puede hacer el dueño. Todas estas rutas exigen la sesión del dueño. */
 import { q, uno, todos, js, falla, texto, entero, numero, unoDe, idOk, mesOk, fechaOk, nuevoId, anotar } from './base.js';
 import { invita } from './acceso.js';
+import { urlEnlace } from './enlace.js';
 import { config, periodoAbierto, recalcula, previoCorte, apruebaCorte } from './comisiones.js';
 import { CLASES, CANALES, suma, tel10, usuarioLimpio, mueveMes, juntaClases, fechaHora, clabeOk } from '../../partners/js/reglas.js';
 
@@ -21,6 +22,7 @@ export async function tablero(env, r) {
     todos(db, 'SELECT periodo, partner_id, SUM(elegible) facturacion, COUNT(*) pedidos FROM ventas WHERE elegible > 0 AND periodo >= ? GROUP BY periodo, partner_id', desde),
     todos(db, 'SELECT DISTINCT periodo FROM (SELECT periodo FROM ventas WHERE elegible > 0 UNION ALL SELECT periodo FROM ajustes) WHERE periodo < ? AND periodo NOT IN (SELECT periodo FROM cortes) ORDER BY periodo', periodo)]);
   const xV = {}; I.forEach(i => { (xV[i.venta_id] = xV[i.venta_id] || []).push(i); });
+  for (const p of P) p.enlace = await urlEnlace(env, p.codigo);
   const mes = {}; previo.lineas.forEach(l => { mes[l.partner_id] = l; });
   return { ahora: r.ahora, periodo, config: cfg, niveles: previo.niveles, partners: P, mes, ventas: V.map(v => Object.assign(v, { clases: js(v.clases, {}), items: (xV[v.id] || []).sort((a, b) => a.n - b.n) })), prospectos: PR,
     cortes: C.map(c => Object.assign(c, { niveles: js(c.niveles, []) })), lineas: L, transferencias: T, ajustes: A, bitacora: B, meses, porCerrar: pend.map(x => x.periodo) };
@@ -95,7 +97,7 @@ export async function asignaPedido(env, r) {
   const d = r.cuerpo, p = await partnerDe(env, d.partner), ped = idOk(d.pedido_id, 'el pedido'), x = leePedido(d.pedido), id = nuevoId();
   if (await uno(env.DB, 'SELECT 1 x FROM ventas WHERE pedido_id = ?', ped)) falla(409, 'duplicado', 'Ese pedido ya cuenta para un colaborador');
   await env.DB.batch([
-    q(env.DB, "INSERT INTO ventas (id, partner_id, clave, cliente, tel, canal, notas, creada, estado, autorizado, pedido_id, u) VALUES (?,?,?,?,?,?,'Asignada por DARÉ',?,'esperando',?,?,?)", id, p.id, 'ped:' + ped, texto(d.cliente, 'cliente', 80) || 'Cliente', tel10(texto(d.tel, 'teléfono', 30)) || '', CANALES.includes(d.canal) ? d.canal : 'Recomendación', r.ahora, suma(Object.values(x.bruto), y => y), ped, r.ahora),
+    q(env.DB, "INSERT INTO ventas (id, partner_id, clave, cliente, tel, canal, notas, creada, estado, autorizado, pedido_id, u) VALUES (?,?,?,?,?,?,'Asignada por DARÉ',?,'esperando',?,?,?)", id, p.id, 'ped:' + ped, texto(d.cliente, 'cliente', 80) || 'Cliente', tel10(texto(d.tel, 'teléfono', 30)) || '', CANALES.includes(d.canal) || d.canal === 'Página web' ? d.canal : 'Recomendación', r.ahora, suma(Object.values(x.bruto), y => y), ped, r.ahora),
     ...x.items.map((i, n) => q(env.DB, 'INSERT INTO venta_items (venta_id, n, codigo, nombre, clase, cantidad, precio) VALUES (?,?,?,?,?,?,?)', id, n, i.codigo, i.nombre, i.clase, i.cantidad, Math.round(i.importe / i.cantidad))),
     anotar(env.DB, r.ahora, 'dueno', 'asignó un pedido', id, { pedido: ped, codigo: p.codigo })]);
   return { ok: true, id };

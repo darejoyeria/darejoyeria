@@ -3,6 +3,7 @@ import { Falla, falla } from './base.js';
 import { sesion, entrar, verInvitacion, activar, cambiaClave, salir, galletaVacia, RAIZ } from './acceso.js';
 import * as D from './dueno.js';
 import * as P from './partner.js';
+import { verEnlace } from './enlace.js';
 
 const conSalida = rol => async (env, r, yo) => { await salir(env, r, yo); return { _galleta: galletaVacia(rol), ok: true }; };
 export const RUTAS = {
@@ -24,6 +25,7 @@ const tiene = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 export async function atiende(env, r) {
   try {
     const [rol, accion, extra] = r.ruta.startsWith(RAIZ) ? r.ruta.slice(RAIZ.length).split('/') : [];
+    if (r.ruta === RAIZ + 'publico/enlace' && r.metodo === 'GET') return arma(200, await verEnlace(env, r)); // lo único sin sesión que se puede leer
     if (!rol || !accion || extra !== undefined || !tiene(RUTAS, rol) || !['GET', 'POST'].includes(r.metodo)) falla(404, 'ruta', 'No existe');
     if (r.metodo === 'POST') {
       if (!env.ORIGENES.includes(r.origen)) falla(403, 'origen', 'Petición no permitida');
