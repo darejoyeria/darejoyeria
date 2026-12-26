@@ -1,7 +1,9 @@
 /* Arranque, navegación, buscador global y eventos */
 'use strict';
-const VISTAS = { inicio: ['Inicio', vInicio], pedidos: ['Pedidos', vPedidos], agenda: ['Agenda', vAgenda], clientes: ['Clientes', vClientes], productos: ['Productos', vProductos], finanzas: ['Finanzas', vFinanzas], web: ['Página web', vWeb], config: ['Configuración', vConfig] };
+const VISTAS = { inicio: ['Inicio', vInicio], pedidos: ['Pedidos', vPedidos], agenda: ['Agenda', vAgenda], clientes: ['Clientes', vClientes], productos: ['Productos', vProductos], finanzas: ['Finanzas', vFinanzas], partners: ['Partners', vPartners], web: ['Página web', vWeb], config: ['Configuración', vConfig] };
 const ABAJO = ['inicio', 'pedidos', 'agenda', 'clientes'];
+/* Enlace de un solo uso para crear la contraseña de Partners: se lee y se quita de la barra de direcciones */
+{ const m = /^#activar-partners=([0-9a-f]{48})$/.exec(location.hash); if (m) { paToken = m[1]; history.replaceState(null, '', '#partners'); } }
 let vista = VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : 'inicio', pintada = '';
 
 function render() {
@@ -51,10 +53,11 @@ document.addEventListener('keydown', e => {
 $('#hoja').addEventListener('click', e => { if (e.target === e.currentTarget) pideCerrar(); });
 const luego = (f, ms) => { let t; return x => { clearTimeout(t); t = setTimeout(() => f(x), ms); }; };
 const pintaLista = luego(k => { const [a, b] = { p: ['#ped-lista', listaPedidos], c: ['#cli-lista', listaCli], k: ['#cat-lista', listaCat] }[k], x = $(a); if (x) { x.innerHTML = b(); fotos(x); } }, 160);
+const pintaVentasP = luego(() => { if (vista === 'partners') render(); }, 220);
 const pintaBus = luego(q => { const x = $('#bus-r'); if (x) x.innerHTML = buscaTodo(q); }, 160);
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'ped-q') { pedF.q = t.value; pedF.n = 40; pintaLista('p'); } else if (t.id === 'cli-q') { cliF.q = t.value; pintaLista('c'); } else if (t.id === 'cat-q') { catF.q = t.value; catF.n = 40; pintaLista('k'); }
+  if (t.id === 'pa-q') { paF.q = t.value; pintaVentasP(); } else if (t.id === 'ped-q') { pedF.q = t.value; pedF.n = 40; pintaLista('p'); } else if (t.id === 'cli-q') { cliF.q = t.value; pintaLista('c'); } else if (t.id === 'cat-q') { catF.q = t.value; catF.n = 40; pintaLista('k'); }
   else if (t.id === 'bus') pintaBus(t.value); else if (t.closest('#form-ped')) inputForm(t); else if (t.closest('#form-cli')) t.closest('form').dataset.sucio = 1;
 });
 document.addEventListener('change', e => {
@@ -67,7 +70,8 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('submit', e => {
   const f = e.target; if (f.closest('#dialogo')) return; e.preventDefault();
-  if (f.id === 'form-ped') guardaForm(); else if (f.id === 'form-cli') guardaCli(f); else if (f.id === 'form-evt') guardaEvento(f); else if (f.id === 'form-gasto') guardaGasto(f);
+  if (f.id === 'form-pa') paEntra(f); else if (f.id === 'form-niv') guardaNiv(f); else if (f.id === 'form-pag') guardaReglas(f);
+  else if (f.id === 'form-ped') guardaForm(); else if (f.id === 'form-cli') guardaCli(f); else if (f.id === 'form-evt') guardaEvento(f); else if (f.id === 'form-gasto') guardaGasto(f);
   else if (f.id === 'form-link') { const u = $('#a-web').value.trim(); if (u && !URLOK.test(u)) return toast('Ese no parece el link de tu hoja'); S.ajustes.webUrl = u; SY.sinSoporte = false; SY.error = ''; save(); toast(u ? 'Link guardado' : 'Hoja desconectada'); render(); if (u) { sincWeb(true); sincDatos(); } }
   else if (f.id === 'form-costos') { const v = ['a-pc', 'a-mp', 'a-mo', 'a-mb'].map(i => num($('#' + i).value)); if (v.some(x => !(x > 0))) return toast('Todos los valores deben ser mayores a cero'); [S.ajustes.pCosto, S.ajustes.mPlata, S.ajustes.mOro, S.ajustes.mBroq] = v; S.ajustes.u = Date.now(); save(); toast('Cálculo guardado'); render(); }
 });
@@ -76,7 +80,7 @@ window.addEventListener('popstate', () => { const k = location.hash.slice(1) || 
 window.addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; try { const o = normaliza(JSON.parse(e.newValue)); aplicaPaquete(mezcla(paquete(S), paquete(o))); if (!draft) render(); } catch (x) {} });
 
 let oculto = 0;
-document.addEventListener('visibilitychange', () => { if (document.hidden) { oculto = Date.now(); guardaBorrador(); candadoSalio(); } else { candadoRegresa(); if (Date.now() - oculto > 6e5) cargarCat(); sincWeb(); sincDatos(); if (!$('#hoja').classList.contains('on')) render(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { oculto = Date.now(); guardaBorrador(); candadoSalio(); } else { candadoRegresa(); if (Date.now() - oculto > 6e5) cargarCat(); sincWeb(); sincDatos().then(() => paSinc()); if (!$('#hoja').classList.contains('on')) render(); } });
 window.addEventListener('online', () => { cargarCat(); sincWeb(); sincDatos(); toast('De vuelta en línea'); });
 window.addEventListener('offline', () => { pintaEstado(); toast('Sin internet. Todo sigue funcionando aquí'); });
 
@@ -87,8 +91,8 @@ window.addEventListener('offline', () => { pintaEstado(); toast('Sin internet. T
   else ajusteCostoV1();
   render(); fotoDiaria();
   if (!DEMO) {
-    cargarCat(); sincWeb().then(() => sincDatos()); cargarStats().then(ok => { if (ok && vista !== 'config' && !$('#hoja').classList.contains('on')) render(); }).catch(() => {});
-    setInterval(() => { if (!document.hidden) { sincWeb(); sincDatos(); } }, 120000);
+    cargarCat(); sincWeb().then(() => sincDatos()).then(() => paSinc()); cargarStats().then(ok => { if (ok && vista !== 'config' && !$('#hoja').classList.contains('on')) render(); }).catch(() => {});
+    setInterval(() => { if (!document.hidden) { sincWeb(); sincDatos().then(() => paSinc()); } }, 120000);
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }

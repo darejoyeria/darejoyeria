@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "scripts": { "probar": "node --no-warnings pruebas/t-servidor.mjs" } }

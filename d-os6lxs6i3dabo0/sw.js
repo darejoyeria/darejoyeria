@@ -1,9 +1,9 @@
 /* Daré Dueño: funciona sin internet.
    La app completa se sirve de UNA versión guardada, para no mezclar archivos viejos y nuevos.
    Al publicar cambios hay que subir el número de C. */
-var C = 'dare-dueno-v6', F = 'dare-dueno-fotos';
+var C = 'dare-dueno-v7', F = 'dare-dueno-fotos';
 var SHELL = ['./', './index.html', './manifest.json', './icono-180.png', './icono-192.png', './css/estilo.css'].concat(
-  ['config', 'util', 'datos', 'calculos', 'catalogo', 'ui', 'graficas', 'respaldo', 'sinc', 'calendario', 'candado', 'vistas/inicio', 'vistas/pedidos', 'vistas/agenda', 'vistas/clientes', 'vistas/productos', 'vistas/finanzas', 'vistas/web', 'vistas/config', 'app'].map(function (x) { return './js/' + x + '.js'; }));
+  ['config', 'util', 'datos', 'calculos', 'catalogo', 'ui', 'graficas', 'respaldo', 'sinc', 'calendario', 'candado', 'partners-red', 'partners-datos', 'vistas/inicio', 'vistas/pedidos', 'vistas/agenda', 'vistas/clientes', 'vistas/productos', 'vistas/finanzas', 'vistas/partners', 'vistas/web', 'vistas/config', 'app'].map(function (x) { return './js/' + x + '.js'; }));
 var URLS = SHELL.map(function (x) { return new URL(x, location.href).href; });
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(C).then(function (c) { return c.addAll(SHELL.map(function (x) { return new Request(x, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));

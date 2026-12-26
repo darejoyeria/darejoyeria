@@ -58,6 +58,7 @@ function save() {
   const ok = escribe();
   if (!ok) dialogo({ titulo: 'No se pudo guardar', texto: 'Este aparato no tiene espacio para guardar el cambio. No cierres la app: haz un respaldo en Configuración y libera espacio.', solo: true });
   if (typeof pideSinc === 'function') pideSinc();
+  if (typeof pidePartners === 'function') pidePartners();
   if (typeof fotoDiaria === 'function') fotoDiaria();
   return ok;
 }

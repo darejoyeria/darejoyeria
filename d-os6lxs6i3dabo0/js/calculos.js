@@ -197,6 +197,7 @@ function alertas() {
   });
   if (v.cobros) porCobrar().ent.forEach(p => pon(2, 'Entregado sin liquidar: ' + (p.cliente || ''), 'Debe ' + $$(saldoP(p)), 'ver-pedido', p.id));
   if (v.seguimiento) S.clientes.forEach(c => { if (c.seg && c.seg <= h) pon(1, 'Dar seguimiento a ' + c.nombre, c.segNota || 'Lo agendaste para ' + fCorta(c.seg).toLowerCase(), 'ver-cliente', c.nombre); });
+  if (typeof alertasPartners === 'function') alertasPartners(pon);
   if (v.respaldo && !DEMO && S.pedidos.length) { const u = S.respaldo, n = u ? diff(u, h) : 999; if (n > 14) pon(1, 'Haz un respaldo', u ? 'El último fue ' + fCorta(u).toLowerCase() : 'Aún no guardas ninguno desde esta versión', 'ir', 'config'); }
   return A.sort((a, b) => b.n - a.n);
 }

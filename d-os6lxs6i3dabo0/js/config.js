@@ -2,7 +2,7 @@
    Es el ÚNICO archivo que cambia entre la demostración y la versión real. */
 'use strict';
 const DEMO = false;
-const VERSION = '2.0';
+const VERSION = '2.1';
 const BASE = DEMO ? './' : '../';        // dónde están productos.json y las fotos
 const SITIO = 'https://darejoyeria.com/';
 

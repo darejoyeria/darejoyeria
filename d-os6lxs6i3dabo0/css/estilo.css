@@ -204,3 +204,8 @@ button.fila:hover b,button.ped:hover .pm b,.cli button:hover .fm b{color:var(--b
   .cols2 .semana{display:block}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── Partners ── */
+.nivel{display:inline-block;font:600 12.5px/1.3 var(--fb);padding:3px 9px;border-radius:5px;white-space:nowrap;background:#8A6A4F;color:#fff}
+.n-plata{background:#C9CCD1;color:#23262B}.n-oro{background:#D5BD91;color:#2B2008}.n-diamante{background:#171717;color:#E8D2A6;box-shadow:inset 0 0 0 1px #D5BD91}
+.angosta{max-width:480px}.cab{padding:16px 16px 6px}.romper{overflow-wrap:anywhere}.comp{width:100%;border-radius:8px}.matp{border-top:1px solid var(--linea);padding-top:6px}.fila>.btn.link{flex:none}
