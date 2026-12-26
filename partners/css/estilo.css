@@ -67,3 +67,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--champ);border-co
 .fuera{background:var(--negro)}.fuera .espera{color:#BDB6AA}.puerta{max-width:420px;margin:0 auto;padding-top:12vh}.puerta .marca{font-size:34px;text-align:center;margin-bottom:32px}.puerta form,.puerta .tarjeta{background:var(--blanco);border-radius:16px;padding:24px 20px}.puerta h1{margin-bottom:8px}.puerta .btn{width:100%}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .enlace .url{display:block;margin:6px 0 10px;padding:12px 14px;border-radius:10px;background:var(--negro);color:var(--champ);font-weight:600;text-decoration:none;overflow-wrap:anywhere}.enlace .acciones{margin:12px 0}
+
+/* Descargar como app */
+.instalar .app{display:flex;align-items:center;gap:14px}.instalar .app img{flex:none;border-radius:13px}.instalar .app p{margin:2px 0 0}
+.pasos{list-style:none;margin:14px 0;padding:0;counter-reset:p}.pasos li{display:flex;gap:12px;padding:10px 0;counter-increment:p}.pasos li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--negro);color:var(--champ);display:grid;place-items:center;font-weight:600}.pasos svg{width:20px;height:20px;vertical-align:-4px}
