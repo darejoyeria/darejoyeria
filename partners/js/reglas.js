@@ -6,8 +6,8 @@ export const ZONA = 'America/Chihuahua';
 /* Propuesta inicial. Los valores vigentes viven en la base de datos y se cambian desde Daré Dueño. */
 export const NIVELES_INICIALES = [
   { k: 'bronce', nombre: 'Bronce', desde: 1, pct: 8 },
-  { k: 'plata', nombre: 'Plata', desde: 5001, pct: 10 },
-  { k: 'oro', nombre: 'Oro', desde: 11001, pct: 12 },
+  { k: 'plata', nombre: 'Plata', desde: 5000, pct: 10 },
+  { k: 'oro', nombre: 'Oro', desde: 11000, pct: 12 },
   { k: 'diamante', nombre: 'Diamante', desde: 20000, pct: 18 }
 ];
 

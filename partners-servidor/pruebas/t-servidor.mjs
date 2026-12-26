@@ -24,8 +24,9 @@ function cliente(rol) {
 const abrePartner = async (dueno, nombre, usuario) => { const x = await dueno.manda('partner-crear', { nombre, usuario, tel: '6140000011' }), p = cliente('partner'); p.id = x.id; p.codigo = x.codigo; p.enlace = x.enlace; const t = x.enlace.split('=')[1]; p.act = await p.manda('activar', { token: t, llave: llave(usuario) }); return p; };
 
 console.log('\n— Niveles: límites exactos —');
-for (const [m, k, pct] of [[0, 'bronce', 8], [1, 'bronce', 8], [5000, 'bronce', 8], [5000.99, 'bronce', 8], [5001, 'plata', 10], [11000, 'plata', 10], [11001, 'oro', 12], [19999.99, 'oro', 12], [20000, 'diamante', 18], [20000.01, 'diamante', 18]]) { const n = nivelDe(centavos(m), N); T(m.toLocaleString('es-MX') + ' es ' + k + ' (' + pct + '%)', n.nivel.k === k && n.nivel.pct === pct, n); }
+for (const [m, k, pct] of [[0, 'bronce', 8], [1, 'bronce', 8], [4999, 'bronce', 8], [4999.5, 'bronce', 8], [4999.99, 'bronce', 8], [5000, 'plata', 10], [5000.01, 'plata', 10], [10999, 'plata', 10], [10999.99, 'plata', 10], [11000, 'oro', 12], [19999.99, 'oro', 12], [20000, 'diamante', 18], [20000.01, 'diamante', 18]]) { const n = nivelDe(centavos(m), N); T(m.toLocaleString('es-MX') + ' es ' + k + ' (' + pct + '%)', n.nivel.k === k && n.nivel.pct === pct, n); }
 T('15,000 es Oro y le faltan 5,000 para Diamante', nivelDe(1500000, N).falta === 500000);
+T('Los centavos no se redondean: con 4,999.50 faltan 0.50 para Plata', nivelDe(499950, N).falta === 50 && comisionDe({ plata: 499950 }, 8, {}) === 39996);
 T('El porcentaje se aplica al total: 20,000 × 18% = 3,600', comisionDe({ plata: 2000000 }, 18, {}) === 360000);
 T('19,999.99 × 12% = 2,400.00', comisionDe({ plata: 1999999 }, 12, {}) === 240000);
 T('Con tope de 8% en oro nacional, solo ese material baja', comisionDe({ plata: 1000000, oro_nacional: 1000000 }, 18, { oro_nacional: 8 }) === 260000);

@@ -12,7 +12,7 @@ Tres piezas:
 - Una venta se liga a un solo pedido (`pedido_id` único). El pedido que nace de una venta se llama `dp-<id de la venta>`.
 - Cuenta solo lo pagado completo, sin envío y después de descuentos. El mes es el del momento en que se confirma el pago; después de la hora límite pasa al siguiente.
 - Un corte aprobado no se cambia: lo impiden disparadores en la base. Una devolución posterior crea un ajuste en el mes abierto.
-- El dinero se guarda en centavos enteros.
+- El dinero se guarda en centavos enteros. El nivel cambia al llegar al límite exacto, sin redondear: 4,999.99 es Bronce y 5,000.00 es Plata; 10,999.99 es Plata y 11,000.00 es Oro; 20,000.00 es Diamante.
 - Si cambia `claseDe` en `reglas.js`, cambiar igual `claseItem` en `partners-datos.js`. Si cambia la promoción de quincena en la página, cambiar `aplicaPromo`.
 - Enlace del Partner: `darejoyeria.com/andrea`. Sale de su primer nombre (repetido: `andrea-solis`, `andrea2`) y el dueño lo cambia en "Editar colaborador". Los nombres anteriores se guardan en la tabla `alias`: siguen sirviendo y nunca pasan a otra persona. Las palabras que usa la página están apartadas en `src/enlace.js`; si se crea una carpeta nueva en la raíz del sitio, agregarla ahí. El teléfono lo da `publico/enlace`, nunca la dirección. Cuenta suspendida o enlace malo: la página vuelve a DARÉ y no marca el pedido. Sin enlace, la página no hace nada distinto.
 - El pedido de la página lleva `ref` (el código, o el nombre del enlace si el servidor no contestó), pasa por la hoja (columna Partner, Apps Script v3) y llega a Daré Dueño como `pedido.ref`. No cuenta para nadie hasta que el dueño confirma (`venta-asignar` o `venta-vincular`).
