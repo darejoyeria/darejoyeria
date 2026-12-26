@@ -78,9 +78,9 @@ async function paSinc(manual) {
 function pidePartners() { if (!paActivo()) return; clearTimeout(PA.t); PA.t = setTimeout(paSinc, 2000); }
 
 /* Pedido de la página que llegó por el enlace de un Partner. No cuenta para nadie hasta que el dueño lo confirme */
-const partnerRef = p => PA.d && PA.d.partners.find(x => x.codigo === p.ref);
+const partnerRef = p => PA.d && PA.d.partners.find(x => x.codigo === p.ref || x.alias === p.ref);
 const nomRef = p => { const q = partnerRef(p); return q ? q.nombre : p.ref; };
-const refPorConfirmar = p => !!p.ref && !p.socio && !p.refNo && p.estado !== 'cancelado';
+const refPorConfirmar = p => !!p.ref && (!PA.d || !!partnerRef(p)) && !p.socio && !p.refNo && p.estado !== 'cancelado';
 
 /* Avisos para Inicio */
 function alertasPartners(pon) {

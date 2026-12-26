@@ -5,7 +5,7 @@ import { enlaceDueno } from '../herramientas/enlace-dueno.mjs';
 const req = createRequire(process.env.NODE_MODULES + '/'), { Miniflare, Response } = req('miniflare'), esbuild = req('esbuild');
 export const REPO = join(dirname(fileURLToPath(import.meta.url)), '../..'), SITIO = 'https://darejoyeria.com/';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
-export async function monta(puerto = 8443, archivos = REPO) {
+export async function monta(puerto = 8443, archivos = REPO, opciones = {}) {
   const js = esbuild.buildSync({ entryPoints: [join(REPO, 'partners-servidor/src/worker.js')], bundle: true, format: 'esm', write: false }).outputFiles[0].text;
   const mf = new Miniflare({ modules: true, script: js, compatibilityDate: '2026-08-01', d1Databases: ['DB'], bindings: { PIMIENTA: 'secreto-local', SITIO, ORIGENES: 'https://darejoyeria.com' },
     outboundService: p => { const f = join(archivos, new URL(p.url).pathname); return p.url.startsWith(SITIO) && existsSync(f) ? new Response(readFileSync(f)) : new Response('', { status: 404 }); } });
@@ -20,10 +20,12 @@ export async function monta(puerto = 8443, archivos = REPO) {
       const s = await mf.dispatchFetch(u.href, { method: q.method, headers: h, body: q.method === 'POST' ? Buffer.concat(c) : undefined }); log.push(q.method + ' ' + u.pathname + ' ' + s.status);
       const o = {}; s.headers.forEach((v, k) => { o[k] = v; }); delete o['content-encoding']; r.writeHead(s.status, o); return r.end(Buffer.from(await s.arrayBuffer()));
     }
-    let f = join(archivos, decodeURIComponent(u.pathname)); if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
-    if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(readFileSync(f));
+    let ruta = decodeURIComponent(u.pathname), noHay = false;
+    if (opciones.regla !== false && /^\/[^/.]{3,}$/.test(ruta) && !/^\/(partners|d-|cdn-cgi)/.test(ruta)) ruta = '/'; // la regla de Cloudflare (ver LEEME)
+    let f = join(archivos, ruta); if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
+    if (!existsSync(f)) { f = join(archivos, '404.html'); noHay = true; } r.writeHead(noHay ? 404 : 200, { 'Content-Type': MIME[extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); r.end(readFileSync(f));
   });
   await new Promise(x => srv.listen(puerto, x));
-  return { mf, db, enlace: e.enlace, log, cierra: async () => { srv.close(); srv.closeAllConnections(); await mf.dispose(); } };
+  return { mf, db, opciones, enlace: e.enlace, log, cierra: async () => { srv.close(); srv.closeAllConnections(); await mf.dispose(); } };
 }
 export const navegador = puerto => ({ args: ['--proxy-server=direct://', '--host-resolver-rules=MAP * 127.0.0.1:' + puerto] });

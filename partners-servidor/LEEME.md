@@ -14,9 +14,9 @@ Tres piezas:
 - Un corte aprobado no se cambia: lo impiden disparadores en la base. Una devolución posterior crea un ajuste en el mes abierto.
 - El dinero se guarda en centavos enteros.
 - Si cambia `claseDe` en `reglas.js`, cambiar igual `claseItem` en `partners-datos.js`. Si cambia la promoción de quincena en la página, cambiar `aplicaPromo`.
-- Enlace del Partner: `darejoyeria.com/?p=DARE001-xxxx`. La terminación sale de `PIMIENTA` y el teléfono lo da `publico/enlace`, nunca la dirección. Cuenta suspendida o enlace malo: la página vuelve a DARÉ y no marca el pedido. Sin enlace, la página no hace nada distinto.
-- El pedido de la página lleva `ref` (el código), pasa por la hoja (columna Partner, Apps Script v3) y llega a Daré Dueño como `pedido.ref`. No cuenta para nadie hasta que el dueño confirma (`venta-asignar` o `venta-vincular`).
-- Ninguna clave va en el repositorio. `PIMIENTA` es un secreto del Worker; perderla obliga a restablecer todas las contraseñas y cambia todos los enlaces de los Partners.
+- Enlace del Partner: `darejoyeria.com/andrea`. Sale de su primer nombre (repetido: `andrea-solis`, `andrea2`) y el dueño lo cambia en "Editar colaborador". Los nombres anteriores se guardan en la tabla `alias`: siguen sirviendo y nunca pasan a otra persona. Las palabras que usa la página están apartadas en `src/enlace.js`; si se crea una carpeta nueva en la raíz del sitio, agregarla ahí. El teléfono lo da `publico/enlace`, nunca la dirección. Cuenta suspendida o enlace malo: la página vuelve a DARÉ y no marca el pedido. Sin enlace, la página no hace nada distinto.
+- El pedido de la página lleva `ref` (el código, o el nombre del enlace si el servidor no contestó), pasa por la hoja (columna Partner, Apps Script v3) y llega a Daré Dueño como `pedido.ref`. No cuenta para nadie hasta que el dueño confirma (`venta-asignar` o `venta-vincular`).
+- Ninguna clave va en el repositorio. `PIMIENTA` es un secreto del Worker; perderla obliga a restablecer todas las contraseñas.
 
 ## Pruebas
 
@@ -33,10 +33,20 @@ Las dos últimas levantan el sitio y el servidor en local; nada sale a internet.
 3. `wrangler d1 execute dare-partners --remote --file esquema.sql`
 4. `wrangler secret put PIMIENTA` con 32 bytes al azar (`openssl rand -hex 32`). No guardarlo en archivos.
 5. `wrangler deploy`. Comprobar que `https://darejoyeria.com/partners-api/dueno/tablero` responde 401 y que la página principal sigue igual.
-6. El dueño pega el Apps Script v3 (con columna Partner). Sin él todo funciona, pero los pedidos de la página llegan sin marca y se asignan a mano.
-7. Juntar la rama en `main`. Los colaboradores no pueden entrar hasta que el dueño les cree cuenta.
-8. `node herramientas/enlace-dueno.mjs`: ejecutar el SQL en la base y darle el enlace solo al dueño. Sirve una vez, 72 horas.
+6. Regla para los enlaces con nombre: Cloudflare, Rules, URL Rewrite Rule. Reescribe la ruta (Path, Static) a `/`, sin tocar la consulta (Preserve), cuando:
+
+       http.host eq "darejoyeria.com" and len(http.request.uri.path) gt 3
+       and not http.request.uri.path contains "."
+       and not http.request.uri.path wildcard "/*/*"
+       and not starts_with(http.request.uri.path, "/partners")
+       and not starts_with(http.request.uri.path, "/d-")
+       and not starts_with(http.request.uri.path, "/cdn-cgi")
+
+   Así GitHub entrega la página con estado 200 y WhatsApp muestra la vista previa. No usa expresiones regulares, que piden plan de pago. Sin la regla los enlaces abren igual gracias a `404.html`, pero sin vista previa. Comprobar `curl -I https://darejoyeria.com/prueba` (200), `/partners/` y la app del dueño.
+7. El dueño pega el Apps Script v3 (con columna Partner). Sin él todo funciona, pero los pedidos de la página llegan sin marca y se asignan a mano.
+8. Juntar la rama en `main`. Los colaboradores no pueden entrar hasta que el dueño les cree cuenta.
+9. `node herramientas/enlace-dueno.mjs`: ejecutar el SQL en la base y darle el enlace solo al dueño. Sirve una vez, 72 horas.
 
 ## Regresar
 
-Revertir el commit en `main` y subir el número de `C` en `sw.js`. El módulo no cambia los datos anteriores de la app; solo agrega `socio` a los pedidos ligados. La base de Partners se conserva aparte.
+Revertir el commit en `main`, borrar la regla de reescritura y subir el número de `C` en `sw.js`. El módulo no cambia los datos anteriores de la app; solo agrega `socio` a los pedidos ligados. La base de Partners se conserva aparte.

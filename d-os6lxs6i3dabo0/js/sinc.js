@@ -45,7 +45,7 @@ function recibePedidosWeb(L) {
     const f = new Date(t || Date.now()), h = hora(pad(f.getHours()) + ':' + pad(f.getMinutes()));
     const items = (w.items || []).map(i => { const q = Math.max(1, +i.q || 1), pr = i.pr == null ? 0 : num(i.pr) * q; return { codigo: i.c || '', nombre: (q > 1 ? q + '× ' : '') + (i.n || '') + (i.t ? ' (talla ' + i.t + ')' : ''), material: i.m || '', tipo: i.tp || '', precio: pr, costo: costoDe(pr, i.m, i.tp) }; });
     S.pedidos.push({ id: 'w-' + w.id, u: t || 1, web: w.id, nuevo: true, cliente: String(w.nombre || 'Cliente de la página'), tel: String(w.tel || ''), origen: 'Página web', items, pagos: [], descuento: 0, entrega: { fecha: '', hora: '', tipo: 'domicilio', lugar: '' }, notas: 'Pidió desde la página el ' + pd(ymd(f)).getDate() + ' de ' + MES[f.getMonth()] + ' a las ' + h, estado: '', creado: ymd(f) });
-    if (/^DARE\d{3,6}$/.test(w.ref || '')) S.pedidos[S.pedidos.length - 1].ref = w.ref; // llegó por el enlace de un Partner; falta que lo confirmes
+    if (/^(DARE\d{3,6}|[a-z][a-z0-9-]{2,29})$/.test(w.ref || '')) S.pedidos[S.pedidos.length - 1].ref = w.ref; // llegó por el enlace de un Partner; falta que lo confirmes
     const k = llaveCli(w.nombre);
     if (k && !S.clientes.some(c => llaveCli(c.nombre) === k)) S.clientes.push({ id: uid(), u: t || 1, nombre: String(w.nombre), tel: String(w.tel || ''), notas: '', creado: ymd(f) });
   });

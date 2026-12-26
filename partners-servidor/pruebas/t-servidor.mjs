@@ -161,14 +161,28 @@ T('El respaldo no lleva contraseñas ni sesiones', !/"(hash|sal)"/.test(JSON.str
 console.log('\n— Enlace propio —');
 const pub = (c, ip) => atiende(env, { metodo: 'GET', ruta: RAIZ + 'publico/enlace', q: c === undefined ? {} : { c }, cuerpo: '', galletas: {}, ip: ip || '10.9.0.1', origen: '', tipo: '', ahora });
 await A.manda('perfil', { tel: '614 000 0081', correo: '', ciudad: '', banco: '', titular: '', clabe: '' });
-const pfA = (await A.lee('tablero')).perfil, cA = pfA.enlace.split('?p=')[1], cB = (await B.lee('tablero')).perfil.enlace.split('?p=')[1]; let e1 = await pub(cA);
-T('Cada partner tiene su enlace a la página, con terminación propia', /^https:\/\/darejoyeria\.com\/\?p=DARE001-[a-z0-9]{4}$/.test(pfA.enlace) && cA.slice(-4) !== cB.slice(-4), [cA, cB]);
+const al = async p => (await p.lee('tablero')).perfil.enlace.slice(O.length + 1), cA = await al(A), cB = await al(B); let e1 = await pub(cA);
+T('Cada partner tiene su enlace con su nombre: darejoyeria.com/andrea', (await A.lee('tablero')).perfil.enlace === O + '/andrea' && cB === 'beto', [cA, cB]);
 T('El enlace da SOLO nombre, código y el WhatsApp que registró', e1.estado === 200 && JSON.stringify(e1.cuerpo) === JSON.stringify({ codigo: 'DARE001', nombre: 'Andrea', tel: '6140000081' }) && !e1.galleta, e1);
-T('Funciona aunque lo escriban en mayúsculas', (await pub(cA.toUpperCase())).estado === 200);
-T('Con la terminación de otro, inventada o sin ella, no da nada', (await Promise.all(['DARE001-' + cB.slice(-4), 'DARE001', 'DARE001-aaaa', 'DARE999-aaaa', "x' OR 1=1", '', undefined].map(c => pub(c)))).every(x => x.estado === 404 && !x.cuerpo.tel));
+T('Funciona aunque lo escriban en mayúsculas', (await pub('ANDREA')).estado === 200);
+T('Con el código, un nombre inventado o vacío no da nada', (await Promise.all(['DARE001', 'nadie', 'andrea-', 'an', "x' OR 1=1", '', undefined].map(c => pub(c)))).every(x => x.estado === 404 && !x.cuerpo.tel));
 await A.manda('perfil', { tel: '6140000099', correo: '', ciudad: '', banco: '', titular: '', clabe: '' }); T('Si cambia su número, el mismo enlace da el nuevo', (await pub(cA)).cuerpo.tel === '6140000099');
 await D.manda('partner-estado', { id: B.id, activo: false }); T('Suspendido: su enlace deja de dar su número', (await pub(cB)).estado === 404); await D.manda('partner-estado', { id: B.id, activo: true }); T('Reactivado: vuelve a servir el mismo', (await pub(cB)).estado === 200);
-let fr; for (let i = 0; i < 31; i++) fr = await pub('DARE001-zz' + (i % 8 + 2) + 'z', '10.9.0.2'); T('Probar enlaces al azar se frena, y los buenos siguen abriendo', fr.estado === 429 && (await pub(cA, '10.9.0.2')).estado === 200, fr);
+let fr; for (let i = 0; i < 31; i++) fr = await pub('nombre' + i, '10.9.0.2'); T('Probar nombres al azar se frena, y los buenos siguen abriendo', fr.estado === 429 && (await pub(cA, '10.9.0.2')).estado === 200, fr);
+{ const { aliasLibre } = await import('../src/enlace.js'), crea = async (nombre, usuario) => { const x = await D.manda('partner-crear', { nombre, usuario }); return (await D.lee('tablero')).partners.find(p => p.id === x.id); }, fila = async id => (await D.lee('tablero')).partners.find(p => p.id === id);
+  const a2 = await crea('Andrea Solís', 'alias1'), a3 = await crea('Andrea Solis', 'alias2'), a4 = await crea('Andrea', 'alias3'), s = await crea('Sofía Núñez', 'alias4');
+  T('Nombres repetidos: andrea-solis, andrea2, andrea3', [a2, a3, a4].map(p => p.alias).join() === 'andrea-solis,andrea2,andrea3', [a2.alias, a3.alias, a4.alias]);
+  T('Los acentos y la ñ se quitan', s.alias === 'sofia' && s.enlace === O + '/sofia' && await aliasLibre(env, 'Ñoño Pérez') === 'nono');
+  T('Nadie toma palabras que usa la página', await aliasLibre(env, 'Plata Ruiz') === 'plata-ruiz' && await aliasLibre(env, 'Oro') === 'oro2' && (await aliasLibre(env, 'Jo')).length >= 3 && await aliasLibre(env, '李') === 'socio');
+  const ed = (p, alias) => D.manda('partner-editar', { id: p.id, nombre: p.nombre, tel: p.tel, alias });
+  T('El dueño lo puede cambiar, con acentos o espacios se acomoda', (await ed(s, 'Joyas Sofía')).alias === 'joyas-sofia' && (await fila(s.id)).enlace === O + '/joyas-sofia');
+  T('El anterior sigue apartado para ella y puede regresar', (await ed(a4, 'sofia')).e === 409 && await aliasLibre(env, 'Sofía') === 'sofia2' && (await ed(s, 'sofia')).alias === 'sofia' && (await ed(s, 'joyas-sofia')).e === 200);
+  T('No puede tomar el de otra persona, uno de la página ni uno inválido', (await ed(s, 'andrea')).e === 409 && (await ed(s, 'partners')).e === 409 && (await ed(s, 'catalogo')).e === 409 && (await ed(s, 'dare001')).e === 409 && (await ed(s, 'ab')).e === 400 && (await ed(s, '12345')).e === 400 && (await fila(s.id)).alias === 'joyas-sofia');
+  T('Editar otros datos o el nombre no cambia el enlace', (await D.manda('partner-editar', { id: s.id, nombre: 'Sofía N. Ruiz' })).alias === 'joyas-sofia');
+  T('Un colaborador no puede cambiar su propio enlace', (await A.manda('perfil', { alias: 'otra', tel: '6140000099', correo: '', ciudad: '', banco: '', titular: '', clabe: '' })).e === 200 && await al(A) === 'andrea');
+  const act = await D.manda('partner-restablecer', { id: s.id }), S1 = cliente('partner'); await S1.manda('activar', { token: act.enlace.split('=')[1], llave: llave('sofi') });
+  T('Lo que ya compartió con el nombre anterior sigue abriendo', (await pub('sofia')).cuerpo.codigo === s.codigo && (await pub('joyas-sofia')).cuerpo.codigo === s.codigo);
+  let nb = 0; for (const x of ["DELETE FROM alias WHERE alias = 'sofia'", "UPDATE alias SET partner_id = 'z' WHERE alias = 'sofia'"]) try { await DB.prepare(x).run(); } catch (e) { nb++; } T('La base impide borrar un enlace o pasarlo a otra persona', nb === 2); }
 T('La puerta pública solo lee: no acepta POST ni otras rutas', (await atiende(env, { metodo: 'POST', ruta: RAIZ + 'publico/enlace', q: { c: cA }, cuerpo: '{}', galletas: {}, ip: '1', origen: O, tipo: 'application/json', ahora })).estado === 404 && (await atiende(env, { metodo: 'GET', ruta: RAIZ + 'publico/tablero', q: {}, cuerpo: '', galletas: {}, ip: '1', origen: O, tipo: '', ahora })).estado === 404);
 await B.manda('entrar', { usuario: 'beto', llave: llave('beto') });
 

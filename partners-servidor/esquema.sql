@@ -4,9 +4,14 @@ CREATE TABLE config (clave TEXT PRIMARY KEY, valor TEXT NOT NULL, u INTEGER NOT 
 CREATE TABLE niveles (desde_periodo TEXT PRIMARY KEY, datos TEXT NOT NULL, u INTEGER NOT NULL);
 
 CREATE TABLE partners (
-  id TEXT PRIMARY KEY, num INTEGER NOT NULL UNIQUE, codigo TEXT NOT NULL UNIQUE, nombre TEXT NOT NULL, tel TEXT NOT NULL DEFAULT '', correo TEXT NOT NULL DEFAULT '',
+  id TEXT PRIMARY KEY, num INTEGER NOT NULL UNIQUE, codigo TEXT NOT NULL UNIQUE, alias TEXT NOT NULL UNIQUE, nombre TEXT NOT NULL, tel TEXT NOT NULL DEFAULT '', correo TEXT NOT NULL DEFAULT '',
   ciudad TEXT NOT NULL DEFAULT '', notas TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL CHECK (estado IN ('invitado','activo','suspendido')),
   banco TEXT NOT NULL DEFAULT '', clabe TEXT NOT NULL DEFAULT '', titular TEXT NOT NULL DEFAULT '', creado INTEGER NOT NULL, u INTEGER NOT NULL);
+
+-- Nombres de enlace (darejoyeria.com/andrea). Se conservan los anteriores: siguen sirviendo y nunca pasan a otra persona
+CREATE TABLE alias (alias TEXT PRIMARY KEY, partner_id TEXT NOT NULL REFERENCES partners(id), creado INTEGER NOT NULL);
+CREATE TRIGGER t_alias_u BEFORE UPDATE ON alias BEGIN SELECT RAISE(ABORT, 'un enlace no cambia de persona'); END;
+CREATE TRIGGER t_alias_d BEFORE DELETE ON alias BEGIN SELECT RAISE(ABORT, 'los enlaces no se borran'); END;
 
 -- sujeto: 'dueno' o el id de un partner
 CREATE TABLE credenciales (sujeto TEXT PRIMARY KEY, usuario TEXT NOT NULL UNIQUE, sal TEXT NOT NULL DEFAULT '', hash TEXT NOT NULL DEFAULT '', u INTEGER NOT NULL);

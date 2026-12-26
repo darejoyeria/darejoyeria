@@ -879,8 +879,8 @@ html.en-inicio .foot { margin-top: 0; }
     if (text != null) e.textContent = text;
     return e;
   }
-  // ---------- Enlace de un colaborador: darejoyeria.com/?p=DARE001-xxxx ----------
-  // Sin ese enlace nada de esto se activa y todo llega a DARÉ, como siempre. El número lo da el servidor, nunca la dirección.
+  // ---------- Enlace de un colaborador: darejoyeria.com/andrea ----------
+  // Sin ese nombre en la dirección nada de esto se activa y todo llega a DARÉ, como siempre. El número lo da el servidor, nunca la dirección.
   // Se recuerda 30 días en este teléfono; ?p=0 lo olvida. Si la cuenta ya no está activa, la página vuelve a DARÉ.
   var WA_DARE = WA, SOCIO_API = '/partners-api/publico/enlace?c=', socio = null;
   function guardaSocio() { try { if (socio) localStorage.setItem('dare_socio', JSON.stringify(socio)); else localStorage.removeItem('dare_socio'); } catch (e) {} }
@@ -888,14 +888,16 @@ html.en-inicio .foot { margin-top: 0; }
   function aplicaSocio() {
     var tel = socio && /^\d{10}$/.test(socio.t || '') ? socio.t : '';
     WA = tel ? '52' + tel : WA_DARE;
-    window.dareSocio = socio ? { codigo: socio.c.split('-')[0], nombre: tel ? socio.n : '', href: conNumero } : null;
+    window.dareSocio = socio ? { codigo: socio.k || socio.c, nombre: tel ? socio.n : '', href: conNumero } : null;
     Array.prototype.forEach.call(document.querySelectorAll('a[href^="https://wa.me/"]'), function (a) { a.href = conNumero(a.href); });
     var b = document.getElementById('socio'), pie = document.getElementById('wa-pie');
     b.hidden = !tel; pie.textContent = tel ? 'WhatsApp de ' + socio.n : 'WhatsApp 614 354 3608';
     b.textContent = tel ? 'Te atiende ' + socio.n + ', de DARÉ Joyería' : '';
   }
   function iniciaSocio() {
-    var q = /[?&]p=([^&#]*)/.exec(location.search), c = q && /^dare\d{3,6}-[a-z0-9]{4}$/i.test(q[1]) ? q[1].split('-')[0].toUpperCase() + '-' + q[1].split('-')[1].toLowerCase() : '';
+    var q = /[?&]p=([^&#]*)/.exec(location.search), m = q || /^\/([^\/.]+)$/.exec(location.pathname), c = '';
+    try { c = m ? decodeURIComponent(m[1]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : ''; } catch (e) {}
+    if (!/^[a-z][a-z0-9-]{2,29}$/.test(c)) c = '';
     try { socio = JSON.parse(localStorage.getItem('dare_socio')); } catch (e) {}
     if (!socio || typeof socio.c !== 'string' || !(Date.now() - socio.f < 30 * 864e5)) socio = null;
     if (q && q[1] === '0') socio = null;
@@ -906,7 +908,7 @@ html.en-inicio .foot { margin-top: 0; }
     fetch(SOCIO_API + encodeURIComponent(socio.c), { cache: 'no-store', credentials: 'omit' }).then(function (r) {
       if (r.status === 404) { socio = null; guardaSocio(); aplicaSocio(); return; }
       if (!r.ok) return;
-      return r.json().then(function (d) { socio.n = String(d.nombre || '').slice(0, 40); socio.t = String(d.tel || ''); guardaSocio(); aplicaSocio(); });
+      return r.json().then(function (d) { socio.k = String(d.codigo || ''); socio.n = String(d.nombre || '').slice(0, 40); socio.t = String(d.tel || ''); guardaSocio(); aplicaSocio(); });
     }).catch(function () {}); // sin respuesta: se queda lo último que se supo, y el pedido lleva el código para que DARÉ lo confirme
   }
   function waUrl(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }

@@ -107,6 +107,8 @@ export const SEGUIMIENTO = { nuevo: 'Nuevo', contactado: 'Contactado', interesad
 
 /* Usuario normalizado y teléfono de 10 dígitos */
 export const usuarioLimpio = u => String(u || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._-]/g, '');
+/* Nombre para su enlace: sin acentos, espacios ni mayúsculas */
+export const aliasLimpio = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s_.]+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-{2,}/g, '-').replace(/^-|-$/g, '');
 export function tel10(t) {
   let s = String(t || '').replace(/\D/g, ''); if (!s) return '';
   if (s.length === 13 && s.startsWith('521')) s = s.slice(3); else if (s.length === 12 && s.startsWith('52')) s = s.slice(2);

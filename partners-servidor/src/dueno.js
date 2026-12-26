@@ -1,7 +1,7 @@
 /* Lo que puede hacer el dueño. Todas estas rutas exigen la sesión del dueño. */
 import { q, uno, todos, js, falla, texto, entero, numero, unoDe, idOk, mesOk, fechaOk, nuevoId, anotar } from './base.js';
 import { invita } from './acceso.js';
-import { urlEnlace } from './enlace.js';
+import { urlEnlace, aliasLibre, pasoAlias, cambiaAlias } from './enlace.js';
 import { config, periodoAbierto, recalcula, previoCorte, apruebaCorte } from './comisiones.js';
 import { CLASES, CANALES, suma, tel10, usuarioLimpio, mueveMes, juntaClases, fechaHora, clabeOk } from '../../partners/js/reglas.js';
 
@@ -22,7 +22,7 @@ export async function tablero(env, r) {
     todos(db, 'SELECT periodo, partner_id, SUM(elegible) facturacion, COUNT(*) pedidos FROM ventas WHERE elegible > 0 AND periodo >= ? GROUP BY periodo, partner_id', desde),
     todos(db, 'SELECT DISTINCT periodo FROM (SELECT periodo FROM ventas WHERE elegible > 0 UNION ALL SELECT periodo FROM ajustes) WHERE periodo < ? AND periodo NOT IN (SELECT periodo FROM cortes) ORDER BY periodo', periodo)]);
   const xV = {}; I.forEach(i => { (xV[i.venta_id] = xV[i.venta_id] || []).push(i); });
-  for (const p of P) p.enlace = await urlEnlace(env, p.codigo);
+  for (const p of P) p.enlace = urlEnlace(env, p.alias);
   const mes = {}; previo.lineas.forEach(l => { mes[l.partner_id] = l; });
   return { ahora: r.ahora, periodo, config: cfg, niveles: previo.niveles, partners: P, mes, ventas: V.map(v => Object.assign(v, { clases: js(v.clases, {}), items: (xV[v.id] || []).sort((a, b) => a.n - b.n) })), prospectos: PR,
     cortes: C.map(c => Object.assign(c, { niveles: js(c.niveles, []) })), lineas: L, transferencias: T, ajustes: A, bitacora: B, meses, porCerrar: pend.map(x => x.periodo) };
@@ -39,18 +39,18 @@ export async function creaPartner(env, r) {
   const db = env.DB, d = datosPartner(r.cuerpo), usuario = usuarioLimpio(texto(r.cuerpo.usuario, 'el usuario', 40, 3)), id = nuevoId();
   if (usuario.length < 3) falla(400, 'dato', 'El usuario debe tener al menos 3 letras o números');
   if (usuario === 'dueno' || await uno(db, 'SELECT 1 x FROM credenciales WHERE usuario = ?', usuario)) falla(409, 'usuario', 'Ese usuario ya existe. Prueba con otro');
-  const num = (await uno(db, 'SELECT COALESCE(MAX(num), 0) + 1 n FROM partners')).n, codigo = 'DARE' + String(num).padStart(3, '0'), inv = await invita(env, r, id, 72);
+  const num = (await uno(db, 'SELECT COALESCE(MAX(num), 0) + 1 n FROM partners')).n, codigo = 'DARE' + String(num).padStart(3, '0'), alias = await aliasLibre(env, d.nombre), inv = await invita(env, r, id, 72);
   try {
     await db.batch([
-      q(db, "INSERT INTO partners (id, num, codigo, nombre, tel, correo, ciudad, notas, estado, banco, clabe, titular, creado, u) VALUES (?,?,?,?,?,?,?,?,'invitado',?,?,?,?,?)", id, num, codigo, d.nombre, d.tel, d.correo, d.ciudad, d.notas, d.banco, d.clabe, d.titular, r.ahora, r.ahora),
-      q(db, 'INSERT INTO credenciales (sujeto, usuario, u) VALUES (?,?,?)', id, usuario, r.ahora), ...inv.pasos, anotar(db, r.ahora, 'dueno', 'creó colaborador', id, { codigo })]);
+      q(db, "INSERT INTO partners (id, num, codigo, alias, nombre, tel, correo, ciudad, notas, estado, banco, clabe, titular, creado, u) VALUES (?,?,?,?,?,?,?,?,?,'invitado',?,?,?,?,?)", id, num, codigo, alias, d.nombre, d.tel, d.correo, d.ciudad, d.notas, d.banco, d.clabe, d.titular, r.ahora, r.ahora),
+      q(db, 'INSERT INTO credenciales (sujeto, usuario, u) VALUES (?,?,?)', id, usuario, r.ahora), pasoAlias(env, alias, id, r.ahora), ...inv.pasos, anotar(db, r.ahora, 'dueno', 'creó colaborador', id, { codigo })]);
   } catch (e) { if (/UNIQUE/i.test(String(e && e.message))) falla(409, 'repetido', 'Ese usuario o código se acaba de usar. Intenta otra vez'); throw e; }
   return { ok: true, id, codigo, usuario, enlace: enlace(env, inv.token), vence: inv.vence };
 }
 export async function editaPartner(env, r) {
-  const p = await partnerDe(env, r.cuerpo.id), d = datosPartner(r.cuerpo);
-  await env.DB.batch([q(env.DB, 'UPDATE partners SET nombre=?, tel=?, correo=?, ciudad=?, notas=?, banco=?, titular=?, clabe=?, u=? WHERE id=?', d.nombre, d.tel, d.correo, d.ciudad, d.notas, d.banco, d.titular, d.clabe, r.ahora, p.id), anotar(env.DB, r.ahora, 'dueno', 'editó colaborador', p.id)]);
-  return { ok: true };
+  const p = await partnerDe(env, r.cuerpo.id), d = datosPartner(r.cuerpo), al = await cambiaAlias(env, p, texto(r.cuerpo.alias, 'el enlace', 60), r.ahora);
+  await env.DB.batch([...al.pasos, q(env.DB, 'UPDATE partners SET alias=?, nombre=?, tel=?, correo=?, ciudad=?, notas=?, banco=?, titular=?, clabe=?, u=? WHERE id=?', al.alias, d.nombre, d.tel, d.correo, d.ciudad, d.notas, d.banco, d.titular, d.clabe, r.ahora, p.id), anotar(env.DB, r.ahora, 'dueno', 'editó colaborador', p.id, al.alias !== p.alias && { alias: al.alias })]);
+  return { ok: true, alias: al.alias };
 }
 export async function estadoPartner(env, r) {
   const p = await partnerDe(env, r.cuerpo.id), activo = r.cuerpo.activo === true, c = await uno(env.DB, 'SELECT hash FROM credenciales WHERE sujeto = ?', p.id);
