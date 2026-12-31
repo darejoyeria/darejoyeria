@@ -73,6 +73,7 @@ document.addEventListener('submit', e => {
   if (f.id === 'form-pa') paEntra(f); else if (f.id === 'form-niv') guardaNiv(f); else if (f.id === 'form-pag') guardaReglas(f);
   else if (f.id === 'form-ped') guardaForm(); else if (f.id === 'form-cli') guardaCli(f); else if (f.id === 'form-evt') guardaEvento(f); else if (f.id === 'form-gasto') guardaGasto(f);
   else if (f.id === 'form-link') { const u = $('#a-web').value.trim(); if (u && !URLOK.test(u)) return toast('Ese no parece el link de tu hoja'); S.ajustes.webUrl = u; SY.sinSoporte = false; SY.error = ''; save(); toast(u ? 'Link guardado' : 'Hoja desconectada'); render(); if (u) { sincWeb(true); sincDatos(); } }
+  else if (f.id === 'form-cupon') guardaCfgCupon();
   else if (f.id === 'form-costos') { const v = ['a-pc', 'a-mp', 'a-mo', 'a-mb'].map(i => num($('#' + i).value)); if (v.some(x => !(x > 0))) return toast('Todos los valores deben ser mayores a cero'); [S.ajustes.pCosto, S.ajustes.mPlata, S.ajustes.mOro, S.ajustes.mBroq] = v; S.ajustes.u = Date.now(); save(); toast('Cálculo guardado'); render(); }
 });
 window.addEventListener('popstate', () => { const k = location.hash.slice(1) || 'inicio'; if (!VISTAS[k] || k === vista) return; if (draft && cambioDraft()) { history.pushState(null, '', '#' + vista); pideCerrar(); return; } if ($('#hoja').classList.contains('on')) cerrar(); vista = k; render(); });

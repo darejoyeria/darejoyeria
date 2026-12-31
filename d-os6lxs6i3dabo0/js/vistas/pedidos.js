@@ -38,12 +38,13 @@ function verPedido(id) {
   let o = hd(esc(p.cliente || 'Sin nombre'), btnWa(p.tel) + '<button class="ib" data-a="editar-pedido" data-id="' + esc(id) + '" aria-label="Editar pedido">' + ico('editar') + '</button>') + '<div class="cuerpo">';
   o += '<div class="linea">' + chip(p) + '<span class="gris">' + esc([p.tel, 'Pedido ' + fCorta(p.creado).toLowerCase(), p.origen].filter(Boolean).join(', ')) + '</span></div>';
   if (typeof socioPedido === 'function') o += socioPedido(p);
+  o += cuponPedido(p);
   if (act) o += campo('Estado del pedido', '<select id="p-etapa" data-id="' + esc(id) + '">' + (p.nuevo ? '<option value="nuevo" selected>Nuevo</option>' : '') + '<option value=""' + (!p.nuevo && !p.etapa ? ' selected' : '') + '>Según los pagos: ' + nomEtapa(etapaAuto(p)) + '</option>' + opciones(ETAPAS.slice(1, 8).map(x => [x[0], x[1]]), p.nuevo ? '' : p.etapa) + '</select>', (ETAPAS.find(x => x[0] === e) || [])[2]);
   o += '<div class="saldo"><div><span>Total</span><b>' + $$(t) + '</b></div><div><span>Recibido</span><b>' + $$(pg) + '</b></div><div class="' + (s ? 'debe' : '') + '"><span>' + (fav ? 'A favor del cliente' : 'Falta') + '</span><b>' + $$(fav || s) + '</b></div><i class="prog"><u style="width:' + (t > 0 ? Math.max(0, Math.min(100, pg / t * 100)) : 0) + '%"></u></i></div>';
   if (p.estado !== 'cancelado') o += '<div class="botones">' + (s ? btn('pagar', 'Registrar pago', id, 'pri') : '') + (act ? btn('entregar', 'Marcar entregado', id, s ? '' : 'pri') : '') + '</div>';
   if (act && ve) o += '<p class="nota">Apartado el ' + fCorta(fApartado(p)).toLowerCase() + '. El mes se cumple el ' + fLarga(ve) + (ve < hoy() ? ', ya venció.' : '.') + '</p>';
   o += '<h3>Piezas</h3>' + (p.items.map(i => { const d = act ? dispDe(i.codigo) : null, x = enCat(i.codigo), ph = x && precioV(x.p, x.v) * cantI(i); return '<div class="item">' + foto(i.codigo) + '<span class="fm"><b>' + esc(i.nombre || 'Pieza') + '</b><small>' + esc([i.codigo, i.material].filter(Boolean).join(', ')) + (d && ['agotado', 'no', 'si'].includes(d.k) && !['recibido', 'listo'].includes(e) ? ' <span class="chip ' + (DISP[d.k][1] === 'mal' ? 'cobre' : 'verde') + '">' + DISP[d.k][0] + '</span>' : '') + '</small>' + (act && ph && Math.round(ph) !== Math.round(num(i.precio)) ? '<small class="rojo-t">Precio de hoy en la página: ' + $$(ph) + '</small>' : '') + '</span><span class="fd"><b>' + $$(i.precio) + '</b><small>costo ' + $$(i.costo) + (i.costoConf ? '' : ' est.') + '</small></span></div>'; }).join('') || '<p class="gris">Sin piezas</p>');
-  o += '<div class="cuentas">' + (num(p.descuento) ? '<div><span>Descuento</span><b>−' + $$(p.descuento) + '</b></div>' : '') + '<div><span>Costo del proveedor' + (conf ? '' : ' (estimado)') + '</span><b>' + $$(c) + '</b></div><div class="fuerte"><span>' + (gananciaRealDe(p) ? 'Ganancia real' : 'Ganancia estimada') + '</span><b>' + $$(t - c) + '</b></div>' + (gananciaRealDe(p) || p.estado === 'cancelado' ? '' : '<p>Será ganancia real cuando ' + [p.estado !== 'entregado' && 'se entregue', s && 'se liquide', !conf && 'confirmes el costo'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1') + '.</p>') + '</div>';
+  o += '<div class="cuentas">' + (manualP(p) ? '<div><span>Descuento</span><b>−' + $$(manualP(p)) + '</b></div>' : '') + (p.cuponUso ? '<div><span>Código ' + esc(p.cuponUso.cod) + '</span><b>−' + $$(p.cuponUso.monto) + '</b></div>' : '') + '<div><span>Costo del proveedor' + (conf ? '' : ' (estimado)') + '</span><b>' + $$(c) + '</b></div><div class="fuerte"><span>' + (gananciaRealDe(p) ? 'Ganancia real' : 'Ganancia estimada') + '</span><b>' + $$(t - c) + '</b></div>' + (gananciaRealDe(p) || p.estado === 'cancelado' ? '' : '<p>Será ganancia real cuando ' + [p.estado !== 'entregado' && 'se entregue', s && 'se liquide', !conf && 'confirmes el costo'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1') + '.</p>') + '</div>';
   if (p.estado !== 'cancelado') o += '<div class="botones">' + (conf ? '' : btn('costo-conf', 'Confirmar costo', id)) + btn('pagar-prov', 'Pagar a proveedor', id) + '</div>';
   o += '<h3>Pagos</h3>' + (PG.map(x => '<div class="mov"><span class="fm"><b>' + x.tipo + '</b><small>' + esc([fCorta(x.fecha), x.metodo, x.nota].filter(Boolean).join(', ')) + '</small></span><b>' + $$(x.monto) + '</b><button class="ib chico" data-a="quitar-pago" data-id="' + esc(id) + '" data-k="' + x.k + '" aria-label="Quitar pago">' + ico('x') + '</button></div>').join('') || '<p class="gris">Todavía no hay pagos.</p>');
   if (gp.length) o += '<h3>Pagado al proveedor</h3>' + gp.map(g => '<button type="button" class="mov" data-a="ver-gasto" data-id="' + esc(g.id) + '"><span class="fm"><b>' + esc(g.nota || 'Pago') + '</b><small>' + fCorta(g.fecha) + '</small></span><b>' + $$(g.monto) + '</b></button>').join('');
@@ -56,7 +57,7 @@ function verPedido(id) {
 }
 ACC['ver-pedido'] = (t, id) => verPedido(id);
 /* Cambia un pedido guardado, deja rastro en el historial y repinta */
-function cambia(id, f, aviso) { const p = clon(pedidoDe(id)); const r = f(p); if (r === false) return false; const ok = guardaPedido(p); render(); if (ok && aviso) toast(aviso); return ok; }
+function cambia(id, f, aviso) { const p = clon(pedidoDe(id)); const r = f(p); if (r === false) return false; const con = !!p.cupon, ok = guardaPedido(p), q = pedidoDe(id); render(); if (ok && aviso) toast(!con && q.cupon ? aviso + '. Se generó su cupón ' + q.cupon.cod : aviso); return ok; }
 function ponEtapa(id, v) { if (v === 'nuevo') return; cambia(id, p => { const a = nomEtapa(etapa(p)); p.nuevo = false; p.etapa = v; anota(p, 'Estado: ' + a + ' → ' + nomEtapa(etapa(p))); }, 'Estado actualizado'); }
 
 /* ───── Pagos ───── */
@@ -87,7 +88,7 @@ ACC.entregar = async (t, id) => {
   if (s > 0) { liq = await dialogo({ titulo: 'Todavía debe ' + $$(s), texto: '¿Te pagó el resto al entregar? Si no, queda como entregado sin liquidar y lo sigues viendo en Por cobrar.', ok: 'Sí, pagó', alt: 'Entregar sin cobrar' }); if (!liq) return; }
   cambia(id, p => { if (liq === true) sumaPago(p, s, hoy(), '', 'Al entregar'); p.estado = 'entregado'; p.fechaEntregado = hoy(); p.nuevo = false; anota(p, 'Entregado'); }, 'Venta registrada');
 };
-ACC.reabrir = (t, id) => cambia(id, p => { anota(p, 'Se reabrió (estaba ' + nomEtapa(p.estado).toLowerCase() + ')'); p.estado = ''; delete p.fechaEntregado; }, 'Pedido abierto otra vez');
+ACC.reabrir = (t, id) => cambia(id, p => { anota(p, 'Se reabrió (estaba ' + nomEtapa(p.estado).toLowerCase() + ')'); p.estado = ''; delete p.fechaEntregado; if (p.cuponUso && usosDe(p.cuponUso.cod, p.id).length) { anota(p, 'Se quitó el código ' + p.cuponUso.cod + ': ya se usó en otro pedido'); quitaCupon(p); } }, 'Pedido abierto otra vez');
 ACC['cancelar-pedido'] = async (t, id) => {
   const pg = pagadoP(pedidoDe(id)); let dev = false;
   if (pg > 0) { dev = await dialogo({ titulo: '¿Cancelar este pedido?', texto: 'Ya recibiste ' + $$(pg) + '. ¿Se lo devuelves al cliente?', ok: 'Cancelar y devolver', alt: 'Cancelar y conservar', no: 'No cancelar', peligro: true }); if (!dev) return; }
@@ -121,7 +122,7 @@ function pintaForm() {
   o += campo('Cliente', '<input id="f-cli" list="dl-cli" value="' + esc(d.cliente) + '" placeholder="Nombre" required><datalist id="dl-cli">' + listaClientes().map(x => '<option value="' + esc(x.nombre) + '">').join('') + '</datalist>');
   o += '<div class="dos">' + campo('Teléfono', '<input id="f-tel" type="tel" inputmode="tel" value="' + esc(d.tel) + '" placeholder="614…">') + campo('Llegó por', '<select id="f-org">' + opciones(ORIGENES.includes(d.origen) || !d.origen ? ORIGENES : ORIGENES.concat(d.origen), d.origen) + '</select>') + '</div>';
   o += '<h3>Piezas</h3><div id="f-items">' + itemsHtml() + '</div><input id="f-buscar" type="search" placeholder="Agregar por código o nombre" aria-label="Agregar pieza"><div id="f-res"></div>' + btn('item-mano', 'Escribir una pieza a mano', null, 'link');
-  o += campo('Descuento', '<input id="f-desc" inputmode="decimal" value="' + (num(d.descuento) || '') + '" placeholder="$0">') + '<div class="cuentas" id="f-tot"></div>';
+  o += campo('Descuento', '<input id="f-desc" inputmode="decimal" value="' + (manualP(d) || '') + '" placeholder="$0">') + '<div id="f-cup">' + cuponForm() + '</div><div class="cuentas" id="f-tot"></div>';
   if (v) o += '<div class="dos">' + campo('Fecha de la venta', '<input id="f-fv" type="date" max="' + hoy() + '" value="' + hoy() + '">') + campo('Forma de pago', '<select id="f-met">' + opciones(METODOS, 'Efectivo') + '</select>') + '</div>';
   else {
     if (!d.id) o += '<h3>Anticipo</h3><div class="dos">' + campo('Monto recibido', '<input id="f-ant" inputmode="decimal" placeholder="$0" value="' + (d._ant || '') + '">') + campo('Forma de pago', '<select id="f-met">' + opciones(METODOS, 'Efectivo') + '</select>') + '</div>' + btn('ant-25', 'Apartar con 25%', null, 'ch');
@@ -134,8 +135,8 @@ function itemsHtml() {
   return draft.items.map((i, k) => '<div class="itf"><div class="itt"><span class="gris">' + esc([i.codigo || 'Sin código', i.material].filter(Boolean).join(', ')) + '</span><button type="button" class="ib chico" data-a="item-quitar" data-id="' + k + '" aria-label="Quitar pieza">' + ico('x') + '</button></div><input data-i="' + k + '" data-k="nombre" value="' + esc(i.nombre) + '" placeholder="Nombre de la pieza" aria-label="Nombre"><div class="dos">' + campo('Precio de venta', '<input data-i="' + k + '" data-k="precio" inputmode="decimal" value="' + num(i.precio) + '">') + campo('Te cuesta' + (i.costoConf ? '' : ' (estimado)'), '<input data-i="' + k + '" data-k="costo" inputmode="decimal" value="' + num(i.costo) + '">') + '</div>' + (['agotado', 'no'].includes(dispDe(i.codigo).k) ? '<small class="rojo-t">' + DISP[dispDe(i.codigo).k][0] + '</small>' : '') + '</div>').join('');
 }
 function pintaItems() { $('#f-items').innerHTML = itemsHtml(); pintaTot(); guardaBorrador(); }
-function pintaTot() { const t = totalP(draft), c = costoP(draft), a = draft._ant || 0; $('#f-tot').innerHTML = '<div class="fuerte"><span>Total</span><b>' + $$(t) + '</b></div>' + (draft.id ? '<div><span>Recibido</span><b>' + $$(pagadoP(draft)) + '</b></div><div><span>Falta</span><b>' + $$(Math.max(0, t - pagadoP(draft))) + '</b></div>' : '') + '<div><span>Ganancia estimada</span><b>' + $$(t - c) + '</b></div>' + (a > 0 && a < t * .25 - .5 ? '<p class="rojo-t">El anticipo es menor al 25% (' + $$(Math.ceil(t * .25)) + ')</p>' : ''); }
-function leeForm() { const d = draft; if (!d || !$('#f-cli')) return; d.cliente = $('#f-cli').value.trim(); d.tel = $('#f-tel').value.trim(); d.origen = $('#f-org').value; d.descuento = num($('#f-desc').value); d.notas = $('#f-not').value; if ($('#f-ant')) d._ant = num($('#f-ant').value); if ($('#f-ef')) d.entrega = Object.assign({}, d.entrega, { fecha: $('#f-ef').value, hora: $('#f-eh').value, tipo: $('#f-et').value, lugar: $('#f-el').value.trim() }); }
+function pintaTot() { ponDescuento(draft, manualP(draft)); if (draft.cuponUso) pintaCupon(); const t = totalP(draft), c = costoP(draft), a = draft._ant || 0; $('#f-tot').innerHTML = '<div class="fuerte"><span>Total</span><b>' + $$(t) + '</b></div>' + (draft.id ? '<div><span>Recibido</span><b>' + $$(pagadoP(draft)) + '</b></div><div><span>Falta</span><b>' + $$(Math.max(0, t - pagadoP(draft))) + '</b></div>' : '') + '<div><span>Ganancia estimada</span><b>' + $$(t - c) + '</b></div>' + (a > 0 && a < t * .25 - .5 ? '<p class="rojo-t">El anticipo es menor al 25% (' + $$(Math.ceil(t * .25)) + ')</p>' : ''); }
+function leeForm() { const d = draft; if (!d || !$('#f-cli')) return; d.cliente = $('#f-cli').value.trim(); d.tel = $('#f-tel').value.trim(); d.origen = $('#f-org').value; ponDescuento(d, num($('#f-desc').value)); d.notas = $('#f-not').value; if ($('#f-ant')) d._ant = num($('#f-ant').value); if ($('#f-ef')) d.entrega = Object.assign({}, d.entrega, { fecha: $('#f-ef').value, hora: $('#f-eh').value, tipo: $('#f-et').value, lugar: $('#f-el').value.trim() }); }
 const limpio = d => { const x = clon(d); delete x._venta; delete x._ant; return x; };
 function cambioDraft() { leeForm(); return JSON.stringify(limpio(draft)) !== draftIni || !!draft._ant; }
 /* El pedido nuevo se va guardando como borrador: si la app se cierra, no se pierde lo capturado */
@@ -147,6 +148,8 @@ function guardaForm() {
   leeForm(); const d = draft, v = d._venta, nuevo = !d.id;
   if (!d.cliente) { toast('Escribe el nombre del cliente'); $('#f-cli').focus(); return; }
   if (!d.items.length) { toast('Agrega al menos una pieza'); $('#f-buscar').focus(); return; }
+  if ($('#f-cod') && limpiaCod($('#f-cod').value)) { const no = ponCupon(d, $('#f-cod').value); if (no) { toast(no); $('#f-cod').focus(); return; } $('#f-cup').innerHTML = cuponForm(); pintaTot(); }
+  if (d.cuponUso) { const u = usosDe(d.cuponUso.cod, d.id)[0], x = !d.id && noSirve(d.cuponUso.cod, d); if (u || x) return toast(x || 'Ese código ya se usó en el pedido de ' + (u.cliente || 'otro cliente')); const w = cuponDeCod(d.cuponUso.cod); if (w && !mismoCliente(w, d)) return toast('Ese código es de ' + w.cliente + ' y no es transferible'); if (faltaCupon(d) > 0) return toast('Faltan ' + $$(faltaCupon(d)) + ' para usar el código. Agrega piezas o quítalo'); }
   if (totalP(d) < 0) { toast('El descuento es mayor que el total'); $('#f-desc').focus(); return; }
   if (d.tel && tel10(d.tel).length < 12) { toast('El teléfono debe tener 10 dígitos'); $('#f-tel').focus(); return; }
   const met = $('#f-met') ? $('#f-met').value : '', ant = d._ant || 0, p = limpio(d);
@@ -157,13 +160,14 @@ function guardaForm() {
   } else {
     const a = JSON.parse(draftIni), c = []; p.nuevo = false;
     /* Los pagos y el estado pudieron cambiar en otro aparato mientras editabas: se toman los actuales */
-    const act = pedidoDe(p.id); if (act) ['pagos', 'pagosBorr', 'estado', 'etapa', 'fechaEntregado', 'hist'].forEach(k => { if (act[k] !== undefined) p[k] = clon(act[k]); });
+    const act = pedidoDe(p.id); if (act) ['pagos', 'pagosBorr', 'estado', 'etapa', 'fechaEntregado', 'hist', 'cupon'].forEach(k => { if (act[k] !== undefined) p[k] = clon(act[k]); });
     if (totalP(a) !== totalP(p)) c.push('total ' + $$(totalP(a)) + ' → ' + $$(totalP(p))); if (resumenItems(a) !== resumenItems(p)) c.push('piezas');
     if ((a.entrega.fecha || '') !== p.entrega.fecha) c.push('entrega ' + (p.entrega.fecha ? fCorta(p.entrega.fecha).toLowerCase() : 'sin fecha')); if (a.cliente !== p.cliente) c.push('cliente');
     anota(p, 'Editado' + (c.length ? ': ' + c.join(', ') : ''));
   }
+  const p0 = !!p.cupon;
   if (!guardaPedido(p)) return;
-  borraBorrador(); draft = null; toast(v ? 'Venta guardada' : nuevo ? 'Pedido guardado' : 'Cambios guardados'); render(); verPedido(p.id);
+  borraBorrador(); draft = null; { const q = pedidoDe(p.id); toast((v ? 'Venta guardada' : nuevo ? 'Pedido guardado' : 'Cambios guardados') + (q.cupon && !p0 ? '. Se generó su cupón ' + q.cupon.cod : '')); } render(); verPedido(p.id);
 }
 ACC['nuevo-pedido'] = (t, id) => editaPedido(null, t && t.dataset.cli ? { cliente: t.dataset.cli } : id ? { fecha: id } : null);
 ACC['nueva-venta'] = () => editaPedido(null, { venta: true });
@@ -175,7 +179,8 @@ ACC['ant-25'] = () => { leeForm(); const t = Math.ceil(totalP(draft) * .25); if 
 function inputForm(t) {
   if (t.dataset.i != null && draft) { const i = draft.items[+t.dataset.i], k = t.dataset.k; i[k] = k === 'nombre' ? t.value : num(t.value); if (k === 'costo') i.costoConf = false; if (k === 'precio' && i.material && !i.costoConf) { i.costo = costoDe(i.precio, i.material, i.tipo); const c = t.closest('.itf').querySelector('[data-k=costo]'); if (c) c.value = i.costo; } pintaTot(); }
   else if (t.id === 'f-desc' || t.id === 'f-ant') { leeForm(); pintaTot(); }
-  else if (t.id === 'f-cli') { const c = clienteDe(t.value); if (c && c.tel && !$('#f-tel').value) $('#f-tel').value = c.tel; }
+  else if (t.id === 'f-cli') { const c = clienteDe(t.value); if (c && c.tel && !$('#f-tel').value) $('#f-tel').value = c.tel; leeForm(); pintaCupon(); }
+  else if (t.id === 'f-tel') { leeForm(); pintaCupon(); }
   else if (t.id === 'f-buscar') { const q = t.value.trim(), L = q.length < 2 ? [] : buscaPiezas(q, 8); $('#f-res').innerHTML = L.length ? '<div class="res">' + L.map(c => { const x = IDX[c]; return '<button type="button" data-a="item-pon" data-id="' + esc(c) + '">' + foto(c) + '<span class="fm"><b>' + esc(x.p.nombre) + '</b><small>' + esc(x.v.codigo || x.p.codigo) + (x.v.talla ? ', talla ' + esc(x.v.talla) : '') + (x.p.agotado ? ', agotada' : '') + '</small></span><b>' + $$(precioV(x.p, x.v)) + '</b></button>'; }).join('') + '</div>' : q.length < 2 ? '' : '<p class="gris">' + (catOk ? 'No está en el catálogo. Escríbela a mano.' : 'El catálogo aún no carga.') + '</p>'; fotos($('#f-res')); }
   guardaBorrador();
 }

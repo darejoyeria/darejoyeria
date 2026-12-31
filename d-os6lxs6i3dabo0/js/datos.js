@@ -2,16 +2,18 @@
    ─────────────────────────────────────────────────────────────
    COMPATIBILIDAD con la app anterior (v1):
    · Ningún campo de v1 cambió de nombre ni de significado.
-   · v2 solo AGREGA campos: pedido.{etapa,hist,pagosBorr,np}, pago.{id,metodo,nota}, pieza.costoConf,
+   · v2 solo AGREGA campos: pedido.{etapa,hist,pagosBorr,np,cupon,cuponUso}, ajustes.cupon, pago.{id,metodo,nota}, pieza.costoConf,
      cliente.{pref,seg,segNota,creado}, evento.{tipo,cliente} y dos listas: gastos y piezas.
    · v1 ignora esos campos y los conserva, así que se puede volver a la app anterior en cualquier momento.
    · Antes del primer guardado queda una copia exacta de lo que había en KEY_ANTES. */
 'use strict';
 const AVISOS = { web: true, entregas: true, apartados: true, cobros: true, proveedor: true, seguimiento: true, respaldo: true, diasEntrega: 2, diasApartado: 5, diasSinCompra: 90, icono: false };
+/* Cupones (js/cupones.js). desde: día en que se activó; quien compró antes es "cliente de antes" */
+const CUPON = { on: true, oroVal: 500, oroMin: 5000, plataVal: 250, plataMin: 2500, dias: 0, desde: CUPON_DESDE };
 
 function base() {
   return { pedidos: [], clientes: [], eventos: [], gastos: [], piezas: [],
-    ajustes: { mPlata: 1.08, mOro: 1.6, mBroq: 2, pCosto: 50, webUrl: '', costoV: 2, avisos: Object.assign({}, AVISOS) },
+    ajustes: { mPlata: 1.08, mOro: 1.6, mBroq: 2, pCosto: 50, webUrl: '', costoV: 2, avisos: Object.assign({}, AVISOS), cupon: Object.assign({}, CUPON) },
     web: { ultimo: 0, ids: {}, revisado: '' }, borr: {}, sinc: '' };
 }
 /* Completa lo que falte sin tocar lo que ya existe */
@@ -20,6 +22,7 @@ function normaliza(s) {
   for (const k in b) if (!(k in s) || s[k] == null) s[k] = b[k];
   s.ajustes = Object.assign(b.ajustes, s.ajustes || {}); delete s.ajustes.pin;
   s.ajustes.avisos = Object.assign({}, AVISOS, s.ajustes.avisos || {});
+  s.ajustes.cupon = Object.assign({}, CUPON, s.ajustes.cupon || {});
   s.web = Object.assign(b.web, s.web || {});
   s.pedidos.forEach(p => { p.items = p.items || []; p.pagos = p.pagos || []; p.entrega = p.entrega || { fecha: '', hora: '', tipo: 'domicilio', lugar: '' }; });
   return s;
@@ -55,6 +58,7 @@ function escribe() {
 }
 /* Guarda en el aparato primero; la hoja se actualiza después, cuando haya internet */
 function save() {
+  if (typeof daCupones === 'function') daCupones();
   const ok = escribe();
   if (!ok) dialogo({ titulo: 'No se pudo guardar', texto: 'Este aparato no tiene espacio para guardar el cambio. No cierres la app: haz un respaldo en Configuración y libera espacio.', solo: true });
   if (typeof pideSinc === 'function') pideSinc();
@@ -121,7 +125,7 @@ function paquete(o) {
   const a = o.ajustes || {};
   return { v: 2, pedidos: o.pedidos || [], clientes: o.clientes || [], eventos: o.eventos || [], gastos: o.gastos || [], piezas: o.piezas || [], borr: o.borr || {},
     web: { ids: (o.web || {}).ids || {}, ultimo: (o.web || {}).ultimo || 0 },
-    ajustes: { mPlata: a.mPlata, mOro: a.mOro, mBroq: a.mBroq, pCosto: a.pCosto, u: a.u || 0 } };
+    ajustes: { mPlata: a.mPlata, mOro: a.mOro, mBroq: a.mBroq, pCosto: a.pCosto, cupon: a.cupon, u: a.u || 0 } };
 }
 function firma(o) {
   const f = L => (L || []).map(r => (r.web ? 'w:' + r.web : r.id) + '@' + (r.u || 0)).sort().join(',');
@@ -131,7 +135,7 @@ function firma(o) {
 function aplicaPaquete(M) {
   ['pedidos', 'clientes', 'eventos', 'gastos', 'piezas', 'borr'].forEach(k => { S[k] = M[k] || S[k]; });
   S.web.ids = M.web.ids; S.web.ultimo = M.web.ultimo;
-  if (M.ajustes) ['mPlata', 'mOro', 'mBroq', 'pCosto', 'u'].forEach(k => { if (M.ajustes[k] != null) S.ajustes[k] = M.ajustes[k]; });
+  if (M.ajustes) ['mPlata', 'mOro', 'mBroq', 'pCosto', 'cupon', 'u'].forEach(k => { if (M.ajustes[k] != null) S.ajustes[k] = M.ajustes[k]; });
   normaliza(S);
 }
 
@@ -166,6 +170,7 @@ function renombraCliente(viejo, nuevo) {
     S.clientes = S.clientes.filter(c => c !== a && c !== b); S.clientes.push(toca(x)); nuevo = x.nombre;
   }
   S.pedidos.forEach(p => { if (llaveCli(p.cliente) === kv) { p.cliente = nuevo.trim(); p.np = p.pagos.length; toca(p); } });
+  S.piezas.forEach(r => { if (r.regalo && llaveCli(r.cliente) === kv) { r.cliente = nuevo.trim(); toca(r); } });
   S.eventos.forEach(e => { if (e.cliente && llaveCli(e.cliente) === kv) { e.cliente = nuevo.trim(); toca(e); } });
 }
 function borraDe(lista, id) {

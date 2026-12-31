@@ -209,3 +209,16 @@ button.fila:hover b,button.ped:hover .pm b,.cli button:hover .fm b{color:var(--b
 .nivel{display:inline-block;font:600 12.5px/1.3 var(--fb);padding:3px 9px;border-radius:5px;white-space:nowrap;background:#8A6A4F;color:#fff}
 .n-plata{background:#C9CCD1;color:#23262B}.n-oro{background:#D5BD91;color:#2B2008}.n-diamante{background:#171717;color:#E8D2A6;box-shadow:inset 0 0 0 1px #D5BD91}
 .angosta{max-width:480px}.cab{padding:16px 16px 6px}.romper{overflow-wrap:anywhere}.comp{width:100%;border-radius:8px}.matp{border-top:1px solid var(--linea);padding-top:6px}.fila>.btn.link{flex:none}
+
+/* Código para clientes nuevos */
+.cupon{border:1px dashed var(--bronce);border-radius:10px;padding:10px 14px;margin:10px 0}.cupon p{margin:4px 0;font-size:14px}.cupon .linea{justify-content:space-between;margin:0}.cupon .cod{font-size:18px;letter-spacing:.04em}
+.cupf{display:flex;gap:10px;align-items:flex-end}.cupf .f{flex:1;min-width:0}
+.cupimg{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:8px;margin:10px 0}
+#dialogo .pre{font-size:15px;max-height:50vh;overflow:auto;background:var(--hueso2);border-radius:8px;padding:12px 14px}
+.cupon.gastado{border-color:var(--linea);background:var(--hueso2)}.cupon.gastado .cod,.cupon.gastado>p{color:var(--gris)}.cupon.gastado .cod{text-decoration:line-through}
+.cli>.cup{flex:none;display:block;width:190px;min-height:44px;margin:8px 4px;padding:5px 12px;border:1px dashed var(--bronce);border-radius:8px;text-align:left}.cup b{display:block;font-size:14px;font-weight:600;white-space:nowrap}.cup small{display:block;font-size:13px;color:var(--gris)}
+.cli>.cup.gastado{border:1px solid var(--linea);background:var(--hueso2)}.cup.gastado b{color:var(--gris);text-decoration:line-through}.cli>.cup.falta{border:1px solid var(--linea)}.cup.falta b{color:var(--bronce)}.cli>.cup.nada{border:0}
+.cli>.cup:last-child{margin-right:52px}
+/* En el celular la columna va junto al precio: cede su lugar el círculo de iniciales */
+@media(max-width:719px){.cli{padding-right:2px}.cli .av{display:none}.cli>button:first-child{min-width:0;gap:8px;padding:11px 6px 11px 14px}.cli .fm{min-width:0}.cli .fm b{overflow-wrap:break-word}.cli .fm small{font-size:13px}.cli>.cup{width:92px;margin:8px 0 8px 2px;padding:5px 8px}.cup b{font-size:13px;line-height:1.25;white-space:normal}.cup small{font-size:12.5px;line-height:1.3}.cli>.cup:last-child{margin-right:44px}}
+@media(max-width:345px){.cli{flex-wrap:wrap}.cli>.cup,.cli>.cup:last-child{order:3;width:calc(100% - 26px);margin:0 12px 12px 14px}.cli>.cup.nada{display:none}}

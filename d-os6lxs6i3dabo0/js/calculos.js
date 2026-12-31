@@ -188,6 +188,7 @@ const entregasPend = () => S.pedidos.filter(p => activo(p) && p.entrega.fecha).s
 /* ───── Alertas: cada una sale de un dato real y lleva a donde se resuelve ───── */
 function alertas() {
   const A = [], v = S.ajustes.avisos, h = hoy(), pon = (n, t, m, a, id) => A.push({ n, t, m, a, id });
+  { const U = {}; S.pedidos.forEach(p => { if (p.cuponUso && p.estado !== 'cancelado') { if (U[p.cuponUso.cod]) pon(3, 'El código ' + p.cuponUso.cod + ' se usó dos veces', 'También en el pedido de ' + (U[p.cuponUso.cod].cliente || 'otro cliente') + '. Quítalo de uno', 'ver-pedido', p.id); else U[p.cuponUso.cod] = p; } }); }
   S.pedidos.filter(activo).forEach(p => {
     const nom = p.cliente || 'Sin nombre', f = p.entrega.fecha, ve = vence(p), et = etapa(p);
     if (v.web && p.nuevo) pon(2, 'Pedido nuevo de ' + nom, resumenItems(p) + ', ' + $$(totalP(p)) + (p.ref && typeof nomRef === 'function' ? '. Llegó por el enlace de ' + nomRef(p) : ''), 'ver-pedido', p.id);
