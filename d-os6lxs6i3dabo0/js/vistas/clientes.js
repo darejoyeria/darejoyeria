@@ -12,7 +12,7 @@ function listaCli() {
 }
 function vClientes() {
   const T = listaClientes(), n = k => T.filter(CLI_F[k]).length;
-  return '<div class="tit"><h1>Clientes</h1><div>' + (nc => nc ? btn('cupon-lista', 'Cupones (' + nc + ')') : '')(sinCupon().length + sinMandar().length) + btn('nuevo-cliente', 'Registrar cliente', null, 'pri') + '</div></div><div class="filtros"><input type="search" id="cli-q" placeholder="Buscar por nombre, teléfono o gustos" value="' + esc(cliF.q) + '" aria-label="Buscar clientes"><select id="cli-o" aria-label="Ordenar">' + opciones([['nombre', 'Por nombre'], ['compra', 'Quien más compra'], ['reciente', 'Compra más reciente']], cliF.o) + '</select>' + seg('cli-filtro', [['todos', 'Todos', T.length], ['frecuentes', 'Frecuentes', n('frecuentes')], ['nuevos', 'Nuevos', n('nuevos')], ['deben', 'Deben', n('deben')], ['codigo', 'Con cupón', n('codigo')], ['seguimiento', 'Dar seguimiento', n('seguimiento')]], cliF.v) + '</div><div id="cli-lista">' + listaCli() + '</div><p class="gris pieg">Frecuente: 3 o más compras entregadas. Nuevo: registrado en los últimos 30 días.</p>';
+  return '<div class="tit"><h1>Clientes</h1><div>' + (nc => nc ? btn('cupon-lista', 'Cupones (' + nc + ')') : '')(sinCupon().length + sinMandar().length) + btn('nuevo-cliente', 'Registrar cliente', null, 'pri') + '</div></div>' + avisoRepetidos() + '<div class="filtros"><input type="search" id="cli-q" placeholder="Buscar por nombre, teléfono o gustos" value="' + esc(cliF.q) + '" aria-label="Buscar clientes"><select id="cli-o" aria-label="Ordenar">' + opciones([['nombre', 'Por nombre'], ['compra', 'Quien más compra'], ['reciente', 'Compra más reciente']], cliF.o) + '</select>' + seg('cli-filtro', [['todos', 'Todos', T.length], ['frecuentes', 'Frecuentes', n('frecuentes')], ['nuevos', 'Nuevos', n('nuevos')], ['deben', 'Deben', n('deben')], ['codigo', 'Con cupón', n('codigo')], ['seguimiento', 'Dar seguimiento', n('seguimiento')]], cliF.v) + '</div><div id="cli-lista">' + listaCli() + '</div><p class="gris pieg">Frecuente: 3 o más compras entregadas. Nuevo: registrado en los últimos 30 días.</p>';
 }
 ACC['cli-filtro'] = (t, id) => { cliF.v = id; if (vista !== 'clientes') { cliF.q = ''; ir('clientes'); } else render(); };
 
@@ -38,12 +38,18 @@ async function guardaCli(f) {
   if (!viejo && otro) return toast('Ya tienes un cliente con ese nombre');
   let unido = false;
   if (viejo && llaveCli(viejo) !== llaveCli(n) && otro) { if (!await dialogo({ titulo: 'Ya existe ' + n, texto: '¿Los unes en una sola ficha? Sus pedidos, notas y citas quedan juntos.', ok: 'Unir clientes' })) return; unido = true; }
+  /* ¿Ese teléfono ya es de otro cliente? Solo se pregunta si es nuevo en esta ficha */
+  const ant = viejo && clienteDe(viejo), due = !unido && tel && telCli(tel) !== telCli(ant && ant.tel) ? duenoDe(tel, nombresConTel(), [llaveCli(viejo), llaveCli(n)]) : null;
+  const r = due && await dialogo({ titulo: 'Ese teléfono ya es de ' + due.nombre, texto: '¿Es la misma persona? Si los unes, quedan en una sola ficha.', ok: 'Unir clientes', alt: 'Son distintos' });
+  if (due && !r) return;
   if (viejo && viejo !== n) renombraCliente(viejo, n);
   const c = aseguraCliente(n, tel); 
   if (unido) { if (tel && !c.tel) c.tel = tel; } else { Object.assign(c, v); c.tel = tel; }
   toca(c); S.pedidos.forEach(p => { if (llaveCli(p.cliente) === llaveCli(n) && !p.tel && tel) { p.tel = tel; p.np = p.pagos.length; toca(p); } });
   if (tel) S.piezas.forEach(r => { if (r.regalo && llaveCli(r.cliente) === llaveCli(n) && r.tel !== c.tel) { r.tel = c.tel; toca(r); } });
-  if (!save()) return; toast(unido ? 'Clientes unidos' : 'Ficha guardada'); hojaRe = null; render(); verCliente(c.nombre);
+  let queda = c.nombre;
+  if (r === true) { queda = masCompleto(n, due.nombre) ? n : due.nombre; uneClientes([n, due.nombre], queda); unido = true; } else if (r) separaClientes([n, due.nombre], [telCli(tel)]);
+  if (!save()) return; toast(unido ? 'Clientes unidos' : 'Ficha guardada'); hojaRe = null; render(); verCliente(queda);
 }
 ACC['ver-cliente'] = (t, id) => verCliente(id);
 ACC['nuevo-cliente'] = () => abrir(hd('Registrar cliente') + '<form class="cuerpo" id="form-cli" data-id="">' + camposCli('', '', {}) + '<div class="pie"><button class="btn pri">Guardar cliente</button></div></form>');

@@ -2,7 +2,7 @@
    Es el ÚNICO archivo que cambia entre la demostración y la versión real. */
 'use strict';
 const DEMO = false;
-const VERSION = '2.2';
+const VERSION = '2.3';
 const BASE = DEMO ? './' : '../';        // dónde están productos.json y las fotos
 const CUPON_DESDE = '2026-12-30';        // día en que se publican los cupones; quien compró antes es "cliente de antes"
 const SITIO = 'https://darejoyeria.com/';

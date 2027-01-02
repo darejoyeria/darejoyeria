@@ -56,7 +56,7 @@ async function paSinc(manual) {
     PA.d = await paPide('GET', 'tablero'); let nuevos = 0;
     PA.d.ventas.forEach(v => {
       if (v.pedido_id !== 'dp-' + v.id || v.estado === 'cancelada' || pedidoDe(v.pedido_id) || S.borr[v.pedido_id]) return;
-      const p = pedidoDeVenta(v); S.pedidos.push(p); aseguraCliente(p.cliente, p.tel); nuevos++;
+      const p = pedidoDeVenta(v); S.pedidos.push(p); juntaNuevo(p); aseguraCliente(p.cliente, p.tel); nuevos++;
     });
     if (nuevos) { escribe(); pideSinc(); }
     const L = [];

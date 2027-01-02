@@ -3,7 +3,7 @@
    COMPATIBILIDAD con la app anterior (v1):
    · Ningún campo de v1 cambió de nombre ni de significado.
    · v2 solo AGREGA campos: pedido.{etapa,hist,pagosBorr,np,cupon,cuponUso}, ajustes.cupon, pago.{id,metodo,nota}, pieza.costoConf,
-     cliente.{pref,seg,segNota,creado}, evento.{tipo,cliente} y dos listas: gastos y piezas.
+     cliente.{pref,seg,segNota,creado,sep}, evento.{tipo,cliente} y dos listas: gastos y piezas.
    · v1 ignora esos campos y los conserva, así que se puede volver a la app anterior en cualquier momento.
    · Antes del primer guardado queda una copia exacta de lo que había en KEY_ANTES. */
 'use strict';
@@ -144,8 +144,9 @@ const pedidoDe = id => S.pedidos.find(p => p.id === id);
 function toca(r) { r.u = Math.max(Date.now(), (r.u || 0) + 1); return r; }
 function anota(p, t) { (p.hist = p.hist || []).push({ id: uid(), f: new Date().toISOString(), t }); if (p.hist.length > 200) p.hist = p.hist.slice(-200); }
 function guardaPedido(p) {
-  p.np = (p.pagos || []).length; toca(p);
   const i = S.pedidos.findIndex(x => x.id === p.id);
+  if (i < 0) juntaNuevo(p, true);
+  p.np = (p.pagos || []).length; toca(p);
   if (i < 0) S.pedidos.push(p); else S.pedidos[i] = p;
   aseguraCliente(p.cliente, p.tel);
   return save();
@@ -165,7 +166,7 @@ function renombraCliente(viejo, nuevo) {
   if (kv === kn) { if (a) { a.nombre = nuevo.trim(); toca(a); } }
   else {
     const x = Object.assign({}, a || {}, b || {}, { id: uid(), nombre: b ? b.nombre : nuevo.trim() });
-    if (a && b) { ['notas', 'pref'].forEach(k => { x[k] = [b[k], a[k]].filter(Boolean).join('\n'); }); x.tel = b.tel || a.tel; }
+    if (a && b) { ['notas', 'pref'].forEach(k => { x[k] = [b[k], a[k]].filter(Boolean).join('\n'); }); x.tel = b.tel || a.tel; if (!b.seg && a.seg) { x.seg = a.seg; x.segNota = a.segNota; } x.creado = [a.creado, b.creado].filter(Boolean).sort()[0] || ''; if (a.sep || b.sep) x.sep = [...new Set([].concat(a.sep || [], b.sep || []))]; }
     [a, b].filter(Boolean).forEach(c => { S.borr[c.id] = Math.max(Date.now(), c.u || 0); });
     S.clientes = S.clientes.filter(c => c !== a && c !== b); S.clientes.push(toca(x)); nuevo = x.nombre;
   }

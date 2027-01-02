@@ -165,9 +165,9 @@ function guardaForm() {
     if ((a.entrega.fecha || '') !== p.entrega.fecha) c.push('entrega ' + (p.entrega.fecha ? fCorta(p.entrega.fecha).toLowerCase() : 'sin fecha')); if (a.cliente !== p.cliente) c.push('cliente');
     anota(p, 'Editado' + (c.length ? ': ' + c.join(', ') : ''));
   }
-  const p0 = !!p.cupon;
+  const p0 = !!p.cupon, d0 = p.cliente;
   if (!guardaPedido(p)) return;
-  borraBorrador(); draft = null; { const q = pedidoDe(p.id); toast((v ? 'Venta guardada' : nuevo ? 'Pedido guardado' : 'Cambios guardados') + (q.cupon && !p0 ? '. Se generó su cupón ' + q.cupon.cod : '')); } render(); verPedido(p.id);
+  borraBorrador(); draft = null; { const q = pedidoDe(p.id); toast((v ? 'Venta guardada' : nuevo ? 'Pedido guardado' : 'Cambios guardados') + (llaveCli(q.cliente) !== llaveCli(d0) ? ' con ' + q.cliente + ', que ya tiene ese teléfono' : '') + (q.cupon && !p0 ? '. Se generó su cupón ' + q.cupon.cod : '')); } render(); verPedido(p.id);
 }
 ACC['nuevo-pedido'] = (t, id) => editaPedido(null, t && t.dataset.cli ? { cliente: t.dataset.cli } : id ? { fecha: id } : null);
 ACC['nueva-venta'] = () => editaPedido(null, { venta: true });

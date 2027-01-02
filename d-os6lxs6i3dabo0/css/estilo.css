@@ -222,3 +222,4 @@ button.fila:hover b,button.ped:hover .pm b,.cli button:hover .fm b{color:var(--b
 /* En el celular la columna va junto al precio: cede su lugar el círculo de iniciales */
 @media(max-width:719px){.cli{padding-right:2px}.cli .av{display:none}.cli>button:first-child{min-width:0;gap:8px;padding:11px 6px 11px 14px}.cli .fm{min-width:0}.cli .fm b{overflow-wrap:break-word}.cli .fm small{font-size:13px}.cli>.cup{width:92px;margin:8px 0 8px 2px;padding:5px 8px}.cup b{font-size:13px;line-height:1.25;white-space:normal}.cup small{font-size:12.5px;line-height:1.3}.cli>.cup:last-child{margin-right:44px}}
 @media(max-width:345px){.cli{flex-wrap:wrap}.cli>.cup,.cli>.cup:last-child{order:3;width:calc(100% - 26px);margin:0 12px 12px 14px}.cli>.cup.nada{display:none}}
+.rep{border:1px solid var(--linea);border-radius:10px;padding:10px 14px;margin:10px 0}.nota.linea{justify-content:space-between}
